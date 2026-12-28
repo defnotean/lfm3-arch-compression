@@ -208,3 +208,21 @@ Upgrading `src/hadamard_trellis.py` with 1-byte **`4D-VQ 2.04` (`K=256`, `10.07 
 | **`EXL3-3.53G + Pure-KL`** | **`3,793,247,817` (`+0 B`)** | **`0.1218` (`-3.2%`)** | **`0.896` (`-3.3%`)** | **`99.69%`** | **`33.40 (101.6%)`** | `102.41%` | **`36.67%`** | **`101.45%`** | `50%/17%` | **`6/6`** | **`0/7`** | **`3491`** | **`139.06`** |
 
 - **Key proof:** Beats unmodified upstream `EXL3 v1.7.6` at **exact `+0 B` down to the last safetensors header byte** (`4,617` spine/non-expert tensors bitwise equal) on **both** equal-GB budgets simultaneously (`EXL3-2.33G`: `arc_easy +5.00 pp*, p=0.00289` vs vanilla, eliminates the `mmlu*` sig drop vs BF16, `100%/67%` NIAH; `EXL3-3.53G`: `GSM8K +6.67 pp`, `139.06 tok/s`, `0/7` sig drops vs BF16).
+
+---
+
+## 8. True 1T-Equivalent 3-Point `+0 B` Scaling Law (`1.53 → 3.25 bpw`), Native Concurrency & `1× DGX Spark` Projections
+
+![True 1T-Equiv EXL3 + Pure-KL Scaling Law and Concurrency](charts/13_exl3_1t_equiv_scaling_and_concurrency.png)
+
+> **Full report:** [`results/phase5_moe/22_exl3_1t_equiv_scaling_report.md`](phase5_moe/22_exl3_1t_equiv_scaling_report.md) — extends `+0 B` `--experts-only` Pure-KL healing (`SHA-256 = 490713cbb5ab8d47...`) down to **`1.8892 GiB` (`2,028,489,949 B`, `8.35×` smaller than BF16, `1.527 bpw`, ALL `32/32` experts kept)**.
+
+| Budget | Disk (GiB) | Ratio | `bpw_layer` | Bytes Δ | Exact KLD (V→H) | WT2 KLD Δ | Val KLD Δ | `hcTop1` (V→H) | `WT2` PPL (V→H) | `GSM8K` (V→H) | NIAH 2K S/4K | Sig Drops (V→H) | `B=1` / `B=16` agg tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`EXL3-1.90G` (1T-Equiv)** | **`1.8892`** | **`8.35×`** | `1.527` | **`+0 B`** | **`0.7874 → 0.6877`** | **`-12.7%`** | **`-36.5%`** | `90.2 → 92.2%` | **`42.35 → 32.44`** | `31.7 → 26.7%` | `83% / 67%` | **`1/7 → 0/7`** | `127.7 / 392.6` |
+| **`EXL3-2.33G`** | `2.3257` | `6.78×` | `1.984` | **`+0 B`** | **`0.4333 → 0.3996`** | **`-7.8%`** | **`-22.6%`** | `96.3 → 96.9%` | **`36.55 → 32.68`** | `45.0 → 40.0%` | `100% / 67%` | **`1/7 → 0/7`** | `94.8 / 476.2` |
+| **`EXL3-3.53G`** | `3.5327` | `4.46×` | `3.247` | **`+0 B`** | **`0.1258 → 0.1218`** | **`-3.2%`** | **`-12.2%`** | `99.7 → 99.7%` | **`35.27 → 33.40`** | **`30.0 → 36.7%`** | `50% / 17%` | **`0/7 → 0/7`** | `131.1 / 391.3` |
+| *Ref: Stage F1 Clean (`REAP-50%`)* | `1.9640` | `8.03×` | - | - | `1.0976` | - | - | `83.3%` | `32.02` | `3.3%` | `100% / 50%` | `1/7` | - |
+
+- **Negative result (Viterbi `trellis` flips):** Direct gradient-guided Viterbi re-encoding on `L23` (`96` expert linears) broke LDLQ error cancellation (`1.98%` flips spiked Val KL `0.27893 → 4.99497`), confirming continuous `+0 B` `suh`/`svh` scaling stays strictly on the LDLQ manifold.
+- **1× DGX Spark (`128 GB`, `220 GB/s`) projection:** At `1.527 bpw`, `DeepSeek-V4.1-Flash` routed experts shrink from `288 GB` to **`109.9 GB`** (`139.9 GB` total with `30 GB` spine/vision/Engram hot cache; `51.7 tok/s` `B=1` / **`129.3 tok/s`** `DSpark 2.5×`). Clearing the `118 GB` usable ceiling requires pairing `+0 B` `EXL3 + Pure-KL` with ~20–25% cold-expert pruning or `1.0–1.2 bpw` cold-expert tiering.

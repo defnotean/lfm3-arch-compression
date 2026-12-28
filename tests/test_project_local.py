@@ -561,3 +561,34 @@ def test_exl3_purekl_zero_byte_integrity():
     assert os.path.isfile(ch12) and os.path.getsize(ch12) > 20_000, f"Missing or tiny chart: {ch12}"
 
 
+def test_exl3_1t_equiv_scaling_integrity():
+    fp = os.path.join(PROJ_DIR, "results", "phase5_moe", "22_exl3_1t_equiv_scaling_showdown.json")
+    assert os.path.isfile(fp), f"Missing 1T-equiv scaling artifact: {fp}"
+    d = json.load(open(fp, encoding="utf-8"))
+
+    # Clean-room SHA-256 verification
+    assert d["cleanroom_heal_sha256"] == "490713cbb5ab8d47c763edb2831bb132b26c86dea5456afbbc12b6f503381d7a"
+
+    pts = d["scaling_points"]
+    assert len(pts) == 3
+    p_190 = pts[0]
+    assert p_190["disk_gib"] < 2.00
+    assert p_190["ratio_vs_bf16"] >= 8.0
+    for r in pts:
+        assert r["delta_bytes"] == 0, f"Non-zero byte delta for {r['name']}: {r['delta_bytes']}"
+        assert r["shortconv_iso"] < 1e-4
+        assert np.isfinite(r["healed_kl"]) and 0.0 < r["healed_kl"] < r["vanilla_kl"]
+        assert r["healed_b1_tok_s"] > 80.0
+        assert r["healed_sig_drops"] == [], f"Unexpected sig drops in {r['name']}: {r['healed_sig_drops']}"
+
+    # Verify native concurrency benchmark artifact
+    conc = d["concurrency"]
+    assert len(conc["models"]) == 3
+    for cm in conc["models"]:
+        assert cm["batches"]["1"]["ok"] is True and cm["batches"]["16"]["ok"] is True
+        assert cm["batches"]["16"]["agg_tok_s"] > cm["batches"]["1"]["agg_tok_s"]
+
+    ch13 = os.path.join(PROJ_DIR, "results", "charts", "13_exl3_1t_equiv_scaling_and_concurrency.png")
+    assert os.path.isfile(ch13) and os.path.getsize(ch13) > 20_000, f"Missing or tiny chart: {ch13}"
+
+

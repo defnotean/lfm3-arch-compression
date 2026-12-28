@@ -1,0 +1,274 @@
+{
+  "hardware": "NVIDIA GeForce RTX 5080 (16 GB Blackwell sm_120)",
+  "exllamav3_version": "1.7.6+cu128.torch2.11.0",
+  "models": [
+    {
+      "tag": "exl3_1p90g_healed",
+      "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-1p90g-healed",
+      "disk_bytes": 2028489949,
+      "disk_gib": 1.8892,
+      "bpw_layer": 1.5267,
+      "bpw_head": 6.0079,
+      "weights_vram_mb": 1873.7,
+      "prompt_len": 256,
+      "t_gen": 64,
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "ok": true,
+          "per_user_tok_s": 127.73,
+          "agg_tok_s": 127.73,
+          "peak_vram_mb": 1924.2,
+          "est_active_read_gb_per_step": 0.404,
+          "effective_bw_gb_s": 51.6,
+          "pct_rtx5080_peak_bw": 5.4
+        },
+        "2": {
+          "batch_size": 2,
+          "ok": true,
+          "per_user_tok_s": 100.14,
+          "agg_tok_s": 200.27,
+          "peak_vram_mb": 1981.1,
+          "est_active_read_gb_per_step": 0.607,
+          "effective_bw_gb_s": 60.8,
+          "pct_rtx5080_peak_bw": 6.3
+        },
+        "4": {
+          "batch_size": 4,
+          "ok": true,
+          "per_user_tok_s": 75.55,
+          "agg_tok_s": 302.18,
+          "peak_vram_mb": 2086.0,
+          "est_active_read_gb_per_step": 0.94,
+          "effective_bw_gb_s": 71.0,
+          "pct_rtx5080_peak_bw": 7.4
+        },
+        "8": {
+          "batch_size": 8,
+          "ok": true,
+          "per_user_tok_s": 40.47,
+          "agg_tok_s": 323.76,
+          "peak_vram_mb": 2245.9,
+          "est_active_read_gb_per_step": 1.391,
+          "effective_bw_gb_s": 56.3,
+          "pct_rtx5080_peak_bw": 5.9
+        },
+        "16": {
+          "batch_size": 16,
+          "ok": true,
+          "per_user_tok_s": 24.54,
+          "agg_tok_s": 392.59,
+          "peak_vram_mb": 2499.6,
+          "est_active_read_gb_per_step": 1.809,
+          "effective_bw_gb_s": 44.4,
+          "pct_rtx5080_peak_bw": 4.6
+        }
+      }
+    },
+    {
+      "tag": "exl3_2p33g_healed",
+      "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-2p33g-healed",
+      "disk_bytes": 2497205593,
+      "disk_gib": 2.3257,
+      "bpw_layer": 1.9837,
+      "bpw_head": 6.0079,
+      "weights_vram_mb": 2395.3,
+      "prompt_len": 256,
+      "t_gen": 64,
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "ok": true,
+          "per_user_tok_s": 94.8,
+          "agg_tok_s": 94.8,
+          "peak_vram_mb": 2437.1,
+          "est_active_read_gb_per_step": 0.497,
+          "effective_bw_gb_s": 47.1,
+          "pct_rtx5080_peak_bw": 4.9
+        },
+        "2": {
+          "batch_size": 2,
+          "ok": true,
+          "per_user_tok_s": 78.99,
+          "agg_tok_s": 157.97,
+          "peak_vram_mb": 2493.0,
+          "est_active_read_gb_per_step": 0.747,
+          "effective_bw_gb_s": 59.0,
+          "pct_rtx5080_peak_bw": 6.1
+        },
+        "4": {
+          "batch_size": 4,
+          "ok": true,
+          "per_user_tok_s": 76.96,
+          "agg_tok_s": 307.83,
+          "peak_vram_mb": 2599.3,
+          "est_active_read_gb_per_step": 1.157,
+          "effective_bw_gb_s": 89.1,
+          "pct_rtx5080_peak_bw": 9.3
+        },
+        "8": {
+          "batch_size": 8,
+          "ok": true,
+          "per_user_tok_s": 49.27,
+          "agg_tok_s": 394.16,
+          "peak_vram_mb": 2766.0,
+          "est_active_read_gb_per_step": 1.712,
+          "effective_bw_gb_s": 84.3,
+          "pct_rtx5080_peak_bw": 8.8
+        },
+        "16": {
+          "batch_size": 16,
+          "ok": true,
+          "per_user_tok_s": 29.76,
+          "agg_tok_s": 476.17,
+          "peak_vram_mb": 3012.4,
+          "est_active_read_gb_per_step": 2.227,
+          "effective_bw_gb_s": 66.3,
+          "pct_rtx5080_peak_bw": 6.9
+        }
+      }
+    },
+    {
+      "tag": "exl3_3p53g_healed",
+      "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-3p53g-healed",
+      "disk_bytes": 3793247817,
+      "disk_gib": 3.5327,
+      "bpw_layer": 3.2473,
+      "bpw_head": 6.0079,
+      "weights_vram_mb": 3547.3,
+      "prompt_len": 256,
+      "t_gen": 64,
+      "batches": {
+        "1": {
+          "batch_size": 1,
+          "ok": true,
+          "per_user_tok_s": 131.06,
+          "agg_tok_s": 131.06,
+          "peak_vram_mb": 3589.1,
+          "est_active_read_gb_per_step": 0.755,
+          "effective_bw_gb_s": 99.0,
+          "pct_rtx5080_peak_bw": 10.3
+        },
+        "2": {
+          "batch_size": 2,
+          "ok": true,
+          "per_user_tok_s": 104.57,
+          "agg_tok_s": 209.13,
+          "peak_vram_mb": 3646.0,
+          "est_active_read_gb_per_step": 1.135,
+          "effective_bw_gb_s": 118.7,
+          "pct_rtx5080_peak_bw": 12.4
+        },
+        "4": {
+          "batch_size": 4,
+          "ok": true,
+          "per_user_tok_s": 76.21,
+          "agg_tok_s": 304.84,
+          "peak_vram_mb": 3762.1,
+          "est_active_read_gb_per_step": 1.758,
+          "effective_bw_gb_s": 134.0,
+          "pct_rtx5080_peak_bw": 14.0
+        },
+        "8": {
+          "batch_size": 8,
+          "ok": true,
+          "per_user_tok_s": 42.93,
+          "agg_tok_s": 343.42,
+          "peak_vram_mb": 3907.7,
+          "est_active_read_gb_per_step": 2.6,
+          "effective_bw_gb_s": 111.6,
+          "pct_rtx5080_peak_bw": 11.6
+        },
+        "16": {
+          "batch_size": 16,
+          "ok": true,
+          "per_user_tok_s": 24.45,
+          "agg_tok_s": 391.28,
+          "peak_vram_mb": 4162.9,
+          "est_active_read_gb_per_step": 3.383,
+          "effective_bw_gb_s": 82.7,
+          "pct_rtx5080_peak_bw": 8.6
+        }
+      }
+    }
+  ],
+  "spark_1t_projections": {
+    "dgx_spark_specs": {
+      "total_ram_gb": 128.0,
+      "usable_ram_gb": 115.0,
+      "ceiling_ram_gb": 118.0,
+      "sustained_bw_gbps": 220.0
+    },
+    "projections": [
+      {
+        "source_tag": "exl3_1p90g_healed",
+        "empirical_bpw_layer": 1.5267,
+        "deepseek_v41_flash_763b": {
+          "experts_gb": 109.9,
+          "spine_vision_engram_gb": 30.0,
+          "total_ram_gb": 139.9,
+          "spare_kv_gb_of_118": 0.0,
+          "fits_115gb_usable": false,
+          "fits_118gb_ceiling": false,
+          "active_gb_per_tok": 4.25,
+          "est_b1_tok_s": 51.7,
+          "est_dspark_2p5x_tok_s": 129.3
+        },
+        "generic_1t_moe_1000b": {
+          "experts_gb": 174.6,
+          "spine_3bpw_gb": 31.9,
+          "total_ram_gb": 206.5,
+          "fits_128gb_spark": false,
+          "active_gb_per_tok_30b": 9.73,
+          "est_b1_tok_s_30b_active": 22.6
+        }
+      },
+      {
+        "source_tag": "exl3_2p33g_healed",
+        "empirical_bpw_layer": 1.9837,
+        "deepseek_v41_flash_763b": {
+          "experts_gb": 142.8,
+          "spine_vision_engram_gb": 30.0,
+          "total_ram_gb": 172.8,
+          "spare_kv_gb_of_118": 0.0,
+          "fits_115gb_usable": false,
+          "fits_118gb_ceiling": false,
+          "active_gb_per_tok": 5.17,
+          "est_b1_tok_s": 42.6,
+          "est_dspark_2p5x_tok_s": 106.4
+        },
+        "generic_1t_moe_1000b": {
+          "experts_gb": 226.9,
+          "spine_3bpw_gb": 31.9,
+          "total_ram_gb": 258.8,
+          "fits_128gb_spark": false,
+          "active_gb_per_tok_30b": 11.44,
+          "est_b1_tok_s_30b_active": 19.2
+        }
+      },
+      {
+        "source_tag": "exl3_3p53g_healed",
+        "empirical_bpw_layer": 3.2473,
+        "deepseek_v41_flash_763b": {
+          "experts_gb": 233.8,
+          "spine_vision_engram_gb": 30.0,
+          "total_ram_gb": 263.8,
+          "spare_kv_gb_of_118": 0.0,
+          "fits_115gb_usable": false,
+          "fits_118gb_ceiling": false,
+          "active_gb_per_tok": 7.69,
+          "est_b1_tok_s": 28.6,
+          "est_dspark_2p5x_tok_s": 71.5
+        },
+        "generic_1t_moe_1000b": {
+          "experts_gb": 371.4,
+          "spine_3bpw_gb": 31.9,
+          "total_ram_gb": 403.3,
+          "fits_128gb_spark": false,
+          "active_gb_per_tok_30b": 16.18,
+          "est_b1_tok_s_30b_active": 13.6
+        }
+      }
+    ]
+  }
+}

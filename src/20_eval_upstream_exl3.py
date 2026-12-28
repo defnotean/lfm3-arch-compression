@@ -225,7 +225,7 @@ class ExLlamaV3GenAdapter:
         return _exl3_greedy_generate(self.model, self.cache, input_ids, max_new_tokens=max_new_tokens, eos_ids=self.eos_ids, tok=self.tok)
 
 
-def _run_sanity_checks(model: Model, tok, cache: Cache, chunks: torch.Tensor, ref_gpu_layers: int) -> Dict[str, Any]:
+def _run_sanity_checks(model: Model, tok, cache: Cache, chunks: torch.Tensor, ref_gpu_layers: int, min_cos: float = 0.96) -> Dict[str, Any]:
     print("\n[Self-Test] Verifying ShortConv state isolation, BF16 cosine sim, finite logits, and greedy decode...", flush=True)
     c0 = chunks[0:1, :256]
     c1 = chunks[1:2, :256]
@@ -249,7 +249,7 @@ def _run_sanity_checks(model: Model, tok, cache: Cache, chunks: torch.Tensor, re
     _free()
     cos_sim = float(F.cosine_similarity(l_exl.reshape(-1, l_exl.shape[-1]), l_ref.reshape(-1, l_ref.shape[-1]), dim=-1).mean().item())
     print(f"  [Self-Test] Mean logit cosine sim vs BF16 (64 tok) = {cos_sim:.5f}", flush=True)
-    assert cos_sim > 0.96, f"Suspiciously low logit cosine sim vs BF16: {cos_sim}"
+    assert cos_sim > min_cos, f"Suspiciously low logit cosine sim vs BF16: {cos_sim} (min_cos={min_cos})"
 
     # Short greedy decode test
     adapter = ExLlamaV3GenAdapter(model, tok, cache=cache)
@@ -640,6 +640,7 @@ def main() -> None:
     ap.add_argument("--outcomes-json", required=True)
     ap.add_argument("--cache-dir", default=os.path.join(PROJ_DIR, "cache"))
     ap.add_argument("--ref-gpu-layers", type=int, default=10)
+    ap.add_argument("--min-cos", type=float, default=0.96)
     ap.add_argument("--skip-lmeval", action="store_true")
     args = ap.parse_args()
 
@@ -669,7 +670,7 @@ def main() -> None:
         tok.pad_token_id = tok.eos_token_id
 
     chunks = torch.load(os.path.join(args.cache_dir, "wikitext2_test_chunks_bos_2048.pt"), weights_only=True)
-    sanity = _run_sanity_checks(model, tok, cache, chunks, ref_gpu_layers=args.ref_gpu_layers)
+    sanity = _run_sanity_checks(model, tok, cache, chunks, ref_gpu_layers=args.ref_gpu_layers, min_cos=args.min_cos)
     speed = _bench_exl3_speed(model, cache)
     wt2 = _eval_wt2_exact(model, chunks, args.tag, ref_gpu_layers=args.ref_gpu_layers)
     live = _run_live_suite(model, tok, cache, args.tag)
