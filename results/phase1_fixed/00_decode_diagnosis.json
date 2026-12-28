@@ -1,0 +1,168 @@
+{
+  "torch": "2.14.1+cu130",
+  "transformers": "5.23.0",
+  "cuda": "13.0",
+  "triton": "3.8.0",
+  "test4_chat_template": {
+    "bos_token_id": 124894,
+    "eos_token_id": 124900,
+    "default_str_tail": "ve for x: 3x + 7 = 28. Answer concisely.<|im_end|>\n<|im_start|>assistant\n<think>",
+    "default_str_head": "<|startoftext|><|im_start|>user\nSolve for x: 3x + 7 = 28. An",
+    "first_4_ids_add_special_true": [
+      124894,
+      124899,
+      5922,
+      207
+    ],
+    "first_4_ids_add_special_false": [
+      124894,
+      124899,
+      5922,
+      207
+    ],
+    "double_bos_bug": false,
+    "enable_thinking_false_tail": "rt|>user\nSolve for x: 3x + 7 = 28. Answer concisely.<|im_end|>\n<|im_start|>assistant\n<think></think>"
+  },
+  "test2_prefill_parity": {
+    "b1_512": {
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0
+    },
+    "b4_512_leftpad": {
+      "max_abs_diff": 0.0,
+      "mean_kl": 0.0
+    }
+  },
+  "tests_1_and_3": {
+    "math_chat": {
+      "uncached_pt_text": "To solve for \\( x \\) in the equation \\( 3x + 7 = 28 \\):\n\n",
+      "uncached_triton_text": "To solve for \\( x \\) in the equation \\( 3x + 7 = 28 \\):\n\n",
+      "cached_manual_triton_text": "To solve for \\( x \\) in the equation \\( 3x + 7 = 28 \\):\n\n",
+      "cached_manual_pt_text": "To solve for \\( x \\) in the equation \\( 3x + 7 = 28 \\):\n\n",
+      "hf_generate_triton_text": "To solve the equation \\(3x + 7 = 28\\):\n\n1. Subtract 7 from",
+      "hf_generate_pt_text": "To solve the equation \\(3x + 7 = 28\\):\n\n1. Subtract 7 from",
+      "cmp_uncached_triton_vs_pt": {
+        "max_abs_diff_per_step": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kl_per_step": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_diff_step0": 0.0,
+        "max_diff_step1": 0.0,
+        "max_diff_step2": 0.0
+      },
+      "cmp_cached_triton_vs_uncached_pt": {
+        "max_abs_diff_per_step": [
+          0.0,
+          0.1875,
+          0.25,
+          0.125,
+          0.25
+        ],
+        "kl_per_step": [
+          0.0,
+          0.0,
+          0.00018,
+          0.0,
+          6e-05
+        ],
+        "max_diff_step0": 0.0,
+        "max_diff_step1": 0.1875,
+        "max_diff_step2": 0.25
+      },
+      "cmp_cached_pt_vs_uncached_pt": {
+        "max_abs_diff_per_step": [
+          0.0,
+          0.25,
+          0.25,
+          0.125,
+          0.21875
+        ],
+        "kl_per_step": [
+          0.0,
+          0.0,
+          0.00151,
+          0.0,
+          6e-05
+        ],
+        "max_diff_step0": 0.0,
+        "max_diff_step1": 0.25,
+        "max_diff_step2": 0.25
+      }
+    },
+    "niah_plain": {
+      "uncached_pt_text": " 482913But the user asked: \"What is the exact 6-digit secret pass",
+      "uncached_triton_text": " 482913But the user asked: \"What is the exact 6-digit secret pass",
+      "cached_manual_triton_text": " 482913But the user asked: \"What is the exact 6-digit secret pass",
+      "cached_manual_pt_text": " 482913But the user asked: \"What is the exact 6-digit secret pass",
+      "hf_generate_triton_text": " 482913",
+      "hf_generate_pt_text": " 482913",
+      "cmp_uncached_triton_vs_pt": {
+        "max_abs_diff_per_step": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kl_per_step": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max_diff_step0": 0.0,
+        "max_diff_step1": 0.0,
+        "max_diff_step2": 0.0
+      },
+      "cmp_cached_triton_vs_uncached_pt": {
+        "max_abs_diff_per_step": [
+          0.0,
+          0.125,
+          0.1875,
+          0.125,
+          0.42969
+        ],
+        "kl_per_step": [
+          0.0,
+          5e-05,
+          2e-05,
+          0.00025,
+          0.00344
+        ],
+        "max_diff_step0": 0.0,
+        "max_diff_step1": 0.125,
+        "max_diff_step2": 0.1875
+      },
+      "cmp_cached_pt_vs_uncached_pt": {
+        "max_abs_diff_per_step": [
+          0.0,
+          0.125,
+          0.1875,
+          0.125,
+          0.42969
+        ],
+        "kl_per_step": [
+          0.0,
+          5e-05,
+          2e-05,
+          0.00025,
+          0.00344
+        ],
+        "max_diff_step0": 0.0,
+        "max_diff_step1": 0.125,
+        "max_diff_step2": 0.1875
+      }
+    }
+  }
+}

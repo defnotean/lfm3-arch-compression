@@ -1,0 +1,348 @@
+{
+  "env": {
+    "python": "3.13.18",
+    "torch": "2.16.0+cu132",
+    "transformers": "5.27.1",
+    "triton": "3.9.0",
+    "gpu": {
+      "name": "NVIDIA L4",
+      "vram_gb": 22.03,
+      "sm_count": 58,
+      "compute_capability": "8.9",
+      "cuda_version": "13.2"
+    },
+    "params": {
+      "counts": {
+        "embed_tokens": 262144000,
+        "conv": 218290176,
+        "full_attention": 63111168,
+        "sliding_attention": 52592640,
+        "feed_forward": 1132462080,
+        "norms": 201472,
+        "other": 0
+      },
+      "percentages": {
+        "embed_tokens": 15.1633,
+        "conv": 12.6267,
+        "full_attention": 3.6506,
+        "sliding_attention": 3.0421,
+        "feed_forward": 65.5056,
+        "norms": 0.0117,
+        "other": 0.0
+      },
+      "total_unique": 1728801536,
+      "layer_types": [
+        "conv",
+        "conv",
+        "full_attention",
+        "conv",
+        "sliding_attention",
+        "conv",
+        "full_attention",
+        "conv",
+        "sliding_attention",
+        "conv",
+        "full_attention",
+        "conv",
+        "sliding_attention",
+        "conv",
+        "full_attention",
+        "conv",
+        "sliding_attention",
+        "conv",
+        "full_attention",
+        "conv",
+        "sliding_attention",
+        "conv",
+        "full_attention",
+        "conv"
+      ],
+      "tied_embeddings": true
+    },
+    "config_summary": {
+      "model_type": "lfm3",
+      "hidden_size": 2048,
+      "intermediate_size": 7680,
+      "num_hidden_layers": 24,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 4,
+      "head_dim": 128,
+      "vocab_size": 128000,
+      "conv_L_cache": 7,
+      "sliding_window": 256,
+      "use_sandwich_norm": true,
+      "max_position_embeddings": 262144,
+      "rope_parameters": {
+        "full_attention": {
+          "partial_rotary_factor": 0.5,
+          "rope_theta": 1000000.0,
+          "rope_type": "default"
+        },
+        "sliding_attention": {
+          "rope_theta": 10000,
+          "rope_type": "default"
+        }
+      }
+    }
+  },
+  "weights_vram_mb": 3297.4,
+  "elapsed_sec": 385.1,
+  "eager_sdpa": [
+    {
+      "B": 1,
+      "L": 512,
+      "oom": false,
+      "ttft_ms": 52.47,
+      "prefill_tok_s": 9758.0,
+      "median_tpot_ms": 38.414,
+      "p95_tpot_ms": 39.721,
+      "per_user_tok_s": 26.03,
+      "agg_decode_tok_s": 26.0,
+      "decode_total_ms": 2464.52,
+      "peak_alloc_mb": 3444.9,
+      "peak_reserved_mb": 3482.0
+    },
+    {
+      "B": 4,
+      "L": 512,
+      "oom": false,
+      "ttft_ms": 171.15,
+      "prefill_tok_s": 11965.8,
+      "median_tpot_ms": 39.592,
+      "p95_tpot_ms": 41.102,
+      "per_user_tok_s": 25.26,
+      "agg_decode_tok_s": 101.0,
+      "decode_total_ms": 2547.32,
+      "peak_alloc_mb": 3859.0,
+      "peak_reserved_mb": 4032.0
+    },
+    {
+      "B": 8,
+      "L": 512,
+      "oom": false,
+      "ttft_ms": 385.01,
+      "prefill_tok_s": 10638.7,
+      "median_tpot_ms": 39.635,
+      "p95_tpot_ms": 40.351,
+      "per_user_tok_s": 25.23,
+      "agg_decode_tok_s": 201.8,
+      "decode_total_ms": 2545.61,
+      "peak_alloc_mb": 4412.4,
+      "peak_reserved_mb": 4812.0
+    },
+    {
+      "B": 16,
+      "L": 512,
+      "oom": false,
+      "ttft_ms": 875.48,
+      "prefill_tok_s": 9357.2,
+      "median_tpot_ms": 40.051,
+      "p95_tpot_ms": 42.616,
+      "per_user_tok_s": 24.97,
+      "agg_decode_tok_s": 399.5,
+      "decode_total_ms": 2570.36,
+      "peak_alloc_mb": 5519.3,
+      "peak_reserved_mb": 6186.0
+    },
+    {
+      "B": 32,
+      "L": 512,
+      "oom": false,
+      "ttft_ms": 1798.03,
+      "prefill_tok_s": 9112.2,
+      "median_tpot_ms": 39.814,
+      "p95_tpot_ms": 40.847,
+      "per_user_tok_s": 25.12,
+      "agg_decode_tok_s": 803.7,
+      "decode_total_ms": 2551.04,
+      "peak_alloc_mb": 7733.1,
+      "peak_reserved_mb": 9048.0
+    },
+    {
+      "B": 64,
+      "L": 512,
+      "oom": false,
+      "ttft_ms": 3647.34,
+      "prefill_tok_s": 8984.1,
+      "median_tpot_ms": 39.298,
+      "p95_tpot_ms": 40.214,
+      "per_user_tok_s": 25.45,
+      "agg_decode_tok_s": 1628.6,
+      "decode_total_ms": 2521.96,
+      "peak_alloc_mb": 12161.6,
+      "peak_reserved_mb": 15708.0
+    },
+    {
+      "B": 128,
+      "L": 512,
+      "oom": true
+    },
+    {
+      "B": 1,
+      "L": 2048,
+      "oom": false,
+      "ttft_ms": 177.43,
+      "prefill_tok_s": 11542.3,
+      "median_tpot_ms": 38.021,
+      "p95_tpot_ms": 39.254,
+      "per_user_tok_s": 26.3,
+      "agg_decode_tok_s": 26.3,
+      "decode_total_ms": 2447.94,
+      "peak_alloc_mb": 3857.9,
+      "peak_reserved_mb": 4022.0
+    },
+    {
+      "B": 4,
+      "L": 2048,
+      "oom": false,
+      "ttft_ms": 910.23,
+      "prefill_tok_s": 8999.9,
+      "median_tpot_ms": 39.369,
+      "p95_tpot_ms": 41.234,
+      "per_user_tok_s": 25.4,
+      "agg_decode_tok_s": 101.6,
+      "decode_total_ms": 2528.56,
+      "peak_alloc_mb": 5515.1,
+      "peak_reserved_mb": 6334.0
+    },
+    {
+      "B": 8,
+      "L": 2048,
+      "oom": false,
+      "ttft_ms": 1844.82,
+      "prefill_tok_s": 8881.1,
+      "median_tpot_ms": 39.754,
+      "p95_tpot_ms": 40.502,
+      "per_user_tok_s": 25.15,
+      "agg_decode_tok_s": 201.2,
+      "decode_total_ms": 2542.97,
+      "peak_alloc_mb": 7724.5,
+      "peak_reserved_mb": 9060.0
+    },
+    {
+      "B": 16,
+      "L": 2048,
+      "oom": false,
+      "ttft_ms": 3732.92,
+      "prefill_tok_s": 8778.1,
+      "median_tpot_ms": 39.598,
+      "p95_tpot_ms": 41.337,
+      "per_user_tok_s": 25.25,
+      "agg_decode_tok_s": 404.1,
+      "decode_total_ms": 2544.63,
+      "peak_alloc_mb": 12143.5,
+      "peak_reserved_mb": 15734.0
+    },
+    {
+      "B": 32,
+      "L": 2048,
+      "oom": true
+    },
+    {
+      "B": 1,
+      "L": 8192,
+      "oom": false,
+      "ttft_ms": 1031.57,
+      "prefill_tok_s": 7941.3,
+      "median_tpot_ms": 38.064,
+      "p95_tpot_ms": 39.498,
+      "per_user_tok_s": 26.27,
+      "agg_decode_tok_s": 26.3,
+      "decode_total_ms": 2446.18,
+      "peak_alloc_mb": 5514.0,
+      "peak_reserved_mb": 6416.0
+    },
+    {
+      "B": 4,
+      "L": 8192,
+      "oom": false,
+      "ttft_ms": 4166.53,
+      "prefill_tok_s": 7864.6,
+      "median_tpot_ms": 39.235,
+      "p95_tpot_ms": 39.92,
+      "per_user_tok_s": 25.49,
+      "agg_decode_tok_s": 101.9,
+      "decode_total_ms": 2512.9,
+      "peak_alloc_mb": 12139.2,
+      "peak_reserved_mb": 14964.0
+    },
+    {
+      "B": 8,
+      "L": 8192,
+      "oom": true
+    }
+  ],
+  "b_max_by_L": {
+    "512": 64,
+    "2048": 16,
+    "8192": 4
+  },
+  "torch_compile_decode": {
+    "ok": false,
+    "cells": [],
+    "error": "RuntimeError: Error: accessing tensor output of CUDAGraphs that has been overwritten by a subsequent run. Stack trace: File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py\", line 1081, in wrapper\n    output = func(self, *args, **kwargs)\n  File \"/content/hf_cache/modules/transformers_modules/LiquidAI/LFM3_hyphen_1_dot_7B/f72dfe953f534820b0cbbbff63b003fd2d43ced5/modeling_lfm3.py\", line 847, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ~~~~~~~~~~^\n        input_ids=input_ids,\n        ^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py\", line 1227, in wrapper\n    output = func(self, *args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py\", line 362, in wrapper\n    outputs = func(self, *args, **kwargs)\n  File \"/content/hf_cache/modules/transformers_modules/LiquidAI/LFM3_hyphen_1_dot_7B/f72dfe953f534820b0cbbbff63b003fd2d43ced5/modeling_lfm3.py\", line 750, in forward\n    hidden_states = decoder_layer(\n        hidden_states,\n    ...<5 lines>...\n        **kwargs,\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py\", line 124, in forward_with_checkpointing\n    return forward(self, *args, **kwargs)\n  File \"/content/hf_cache/modules/transformers_modules/LiquidAI/LFM3_hyphen_1_dot_7B/f72dfe953f534820b0cbbbff63b003fd2d43ced5/modeling_lfm3.py\", line 474, in forward\n    hidden_states, _ = self.self_attn(\n                       ~~~~~~~~~~~~~~^\n        hidden_states=self.operator_norm(hidden_states),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"/content/hf_cache/modules/transformers_modules/LiquidAI/LFM3_hyphen_1_dot_7B/f72dfe953f534820b0cbbbff63b003fd2d43ced5/modeling_lfm3.py\", line 253, in forward\n    key_states, value_states = past_key_values.update(key_states, value_states, self.layer_idx)\n                               ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/cache_utils.py\", line 1878, in update\n    keys, values = self.layers[layer_idx].update(key_states, value_states, *args, **kwargs)\n                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/transformers/cache_utils.py\", line 136, in update\n    self.keys = torch.cat([self.keys, key_states], dim=-2)\n                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^. To prevent overwriting, call torch.compiler.cudagraph_mark_step_begin() before each model invocation. If a tensor is a user-visible output that must remain live across generations, manually clone the tensor outside torch.compile(), or set torch._inductor.config.triton.cudagraph_trees_generation_cloning = 'user_visible' to clone all user-visible tensors that persist across generations."
+  },
+  "dgx_spark_projection": {
+    "spark_bw_gbps": 273.0,
+    "spark_usable_mem_gb": 95.0,
+    "bf16_kv_per_token_bytes": 12288,
+    "bf16_fixed_state_per_seq_bytes": 2940928,
+    "projections": [
+      {
+        "label": "LFM3-1.7B BF16 weights + BF16 KV",
+        "weights_gb": 3.22,
+        "remaining_kv_gb": 91.78,
+        "theoretical_b1_decode_tok_s": 79.0,
+        "max_concurrency_est": {
+          "L=2048": 3506,
+          "L=8192": 951,
+          "L=32768": 242
+        }
+      },
+      {
+        "label": "LFM3-1.7B NVFP4 (~4.25bpw) + FP8 KV",
+        "weights_gb": 0.855,
+        "remaining_kv_gb": 94.14,
+        "theoretical_b1_decode_tok_s": 297.2,
+        "max_concurrency_est": {
+          "L=2048": 7193,
+          "L=8192": 1951,
+          "L=32768": 498
+        }
+      },
+      {
+        "label": "Ref: 1T MoE BF16 (doesn't fit)",
+        "weights_gb": 1862.645,
+        "remaining_kv_gb": 0.0,
+        "theoretical_b1_decode_tok_s": 0.1,
+        "max_concurrency_est": {
+          "L=2048": 0,
+          "L=8192": 0,
+          "L=32768": 0
+        }
+      },
+      {
+        "label": "Ref: 1T MoE NVFP4 (doesn't fit)",
+        "weights_gb": 494.765,
+        "remaining_kv_gb": 0.0,
+        "theoretical_b1_decode_tok_s": 0.5,
+        "max_concurrency_est": {
+          "L=2048": 0,
+          "L=8192": 0,
+          "L=32768": 0
+        }
+      },
+      {
+        "label": "Target: 1T compressed to 85 GB (active=10GB->27 tok/s)",
+        "weights_gb": 79.162,
+        "remaining_kv_gb": 15.84,
+        "theoretical_b1_decode_tok_s": 3.2,
+        "max_concurrency_est": {
+          "L=2048": 1210,
+          "L=8192": 328,
+          "L=32768": 83
+        }
+      }
+    ]
+  }
+}

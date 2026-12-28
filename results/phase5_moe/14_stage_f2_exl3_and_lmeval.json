@@ -1,0 +1,413 @@
+{
+  "model": "LiquidAI/LFM2.5-8B-A1B",
+  "zero_leakage_generic_corpus": true,
+  "eval_standard": "EXL3/FITQ WikiText-2 raw test split, BOS-prepended non-overlapping chunks, exact full-vocab FP32 KLD",
+  "chunk_len": 2048,
+  "wt2_joiner": "empty",
+  "wt2_bos_prepended": true,
+  "wt2_test": {
+    "ppl_all": {
+      "bf16_baseline": {
+        "chunks": 143,
+        "chunk_len": 2048,
+        "tokens_scored": 292721,
+        "mean_nll": 3.524371,
+        "ppl": 33.9324,
+        "elapsed_sec": 103.6,
+        "packed_gb": 15.773
+      },
+      "pure_w4_g128": {
+        "chunks": 143,
+        "chunk_len": 2048,
+        "tokens_scored": 292721,
+        "mean_nll": 3.577542,
+        "ppl": 35.7855,
+        "elapsed_sec": 799.2,
+        "packed_gb": 5.057,
+        "experts_eff_bpw": 4.125
+      },
+      "pure_w2_g64": {
+        "chunks": 143,
+        "chunk_len": 2048,
+        "tokens_scored": 292721,
+        "mean_nll": 3.945861,
+        "ppl": 51.7208,
+        "elapsed_sec": 187.4,
+        "packed_gb": 3.591,
+        "experts_eff_bpw": 2.5
+      },
+      "lfm25_1t_equiv_preheal": {
+        "chunks": 143,
+        "chunk_len": 2048,
+        "tokens_scored": 292721,
+        "mean_nll": 4.620606,
+        "ppl": 101.5556,
+        "packed_gb": 2.204
+      },
+      "lfm25_1t_equiv_clean": {
+        "chunks": 143,
+        "chunk_len": 2048,
+        "tokens_scored": 292721,
+        "mean_nll": 3.466475,
+        "ppl": 32.0237,
+        "packed_gb": 1.964
+      },
+      "lfm25_1t_equiv_clean_teal30": {
+        "chunks": 143,
+        "chunk_len": 2048,
+        "tokens_scored": 292721,
+        "mean_nll": 3.46532,
+        "ppl": 31.9867,
+        "packed_gb": 1.964
+      },
+      "lfm25_1t_equiv_clean_adatk85": {
+        "chunks": 143,
+        "chunk_len": 2048,
+        "tokens_scored": 292721,
+        "mean_nll": 3.518427,
+        "ppl": 33.7313,
+        "packed_gb": 1.964
+      }
+    },
+    "full_vocab_kld": {
+      "lfm25_1t_equiv_preheal": {
+        "label": "lfm25_1t_equiv_preheal",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 4.620606,
+        "ppl": 101.5556,
+        "ppl_ratio_vs_bf16": 2.9929,
+        "ppl_retention_pct": 33.41,
+        "mean_kl": 2.00241,
+        "median_kl": 1.47629,
+        "p95_kl": 5.81047,
+        "p99_kl": 8.85879,
+        "top1_agree": 0.41295,
+        "hiconf_top1_agree": 0.64961,
+        "hiconf_tokens": 86313
+      },
+      "lfm25_1t_equiv_clean": {
+        "label": "lfm25_1t_equiv_clean",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.466475,
+        "ppl": 32.0237,
+        "ppl_ratio_vs_bf16": 0.9437,
+        "ppl_retention_pct": 105.96,
+        "mean_kl": 1.09762,
+        "median_kl": 0.75641,
+        "p95_kl": 3.36904,
+        "p99_kl": 5.86664,
+        "top1_agree": 0.54354,
+        "hiconf_top1_agree": 0.83289,
+        "hiconf_tokens": 86313
+      },
+      "lfm25_1t_equiv_clean_teal30": {
+        "label": "lfm25_1t_equiv_clean + TEAL-30%",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.46532,
+        "ppl": 31.9867,
+        "ppl_ratio_vs_bf16": 0.9427,
+        "ppl_retention_pct": 106.08,
+        "mean_kl": 1.09862,
+        "median_kl": 0.75794,
+        "p95_kl": 3.37425,
+        "p99_kl": 5.8697,
+        "top1_agree": 0.54325,
+        "hiconf_top1_agree": 0.83305,
+        "hiconf_tokens": 86313
+      },
+      "lfm25_1t_equiv_clean_adatk85": {
+        "label": "lfm25_1t_equiv_clean + AdaTopK(0.85)",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.518427,
+        "ppl": 33.7313,
+        "ppl_ratio_vs_bf16": 0.9941,
+        "ppl_retention_pct": 100.6,
+        "mean_kl": 1.13201,
+        "median_kl": 0.7863,
+        "p95_kl": 3.45258,
+        "p99_kl": 5.99586,
+        "top1_agree": 0.53829,
+        "hiconf_top1_agree": 0.82405,
+        "hiconf_tokens": 86313,
+        "avg_k": 3.495
+      }
+    }
+  },
+  "live_suite": {
+    "bf16_baseline": {
+      "generations": {
+        "math": {
+          "answer": "\\boxed{7}",
+          "raw_len_chars": 526,
+          "had_think": true
+        },
+        "code": {
+          "answer": "```python\ndef is_palindrome(s):\n    t = ''.join(s.split()).lower()\n    return t == t[::-1]\n```",
+          "raw_len_chars": 1011,
+          "had_think": true
+        },
+        "qa": {
+          "answer": "Ice floats because its crystal lattice structure makes it less dense than liquid water, and the hydrogen bonds in ice create more",
+          "raw_len_chars": 1286,
+          "had_think": true
+        }
+      },
+      "niah_2k": {
+        "single_2048": 0.8333,
+        "multikey_4_2048": 0.0
+      },
+      "unseen_incident_log_2k": {
+        "hits": 5,
+        "trials": 6,
+        "acc": 0.8333,
+        "samples": [
+          {
+            "svc": "billing-api",
+            "ticket": "INC-2951-L74",
+            "ans": "INC-2951-L74",
+            "hit": true
+          },
+          {
+            "svc": "auth-gw",
+            "ticket": "INC-9269-K20",
+            "ans": "Critical outage detected on service `auth-gw`. Escalated under ticket ID INC-9269-K20 to on-call SRE.\n\nTicket ID: INC-92",
+            "hit": true
+          },
+          {
+            "svc": "search-idx",
+            "ticket": "INC-4532-W69",
+            "ans": "Critical outage detected on service `search-idx` is associated with the ticket ID **INC-4532-W69**. \n\nTicket ID: INC-453",
+            "hit": true
+          },
+          {
+            "svc": "media-cdn",
+            "ticket": "INC-9832-E30",
+            "ans": "The user asks: \"Review the operational log below and reply ONLY with the exact ticket ID escalated for the Critical outa",
+            "hit": false
+          },
+          {
+            "svc": "queue-wrk",
+            "ticket": "INC-6591-L54",
+            "ans": "INC-6591-L54",
+            "hit": true
+          },
+          {
+            "svc": "ledger-db",
+            "ticket": "INC-4101-P13",
+            "ans": "The critical outage on service `ledger-db` is mentioned in the log as:\n\n```\n[ERROR] Critical outage detected on service ",
+            "hit": true
+          }
+        ]
+      }
+    },
+    "lfm25_1t_equiv_clean": {
+      "generations": {
+        "math": {
+          "answer": "The problem is to find the integer x such that when you multiply 3x and 7, the result is 28. This is a straightforward multiplication problem. Let's think about the possible values of x that satisfy this condition.\n\nFirst, we can consider the possible values of x. Since x is a number, we can test each value to see if it satisfies the condition. The condition is that 3x + 7 = 28. So, we need to find an integer x that satisfies this equation.\n\nLet's start by testing some values of x. For example, if x is 1, then 3*1 + 7 = 1 + 7 = 28. That's correct. So, x = 1 is a valid solution.\n\nAlternatively, we can try other values. For instance, if x is 2, then 3*2 + 7 = 2 + 7 = 28. That's also correct. So, x = 2 is another valid solution.\n\nBut the problem asks for the final integer. Since there are multiple possible values for x, we need to determine which one is the correct answer. However, the problem doesn't specify that there is only one correct answer, but rather",
+          "raw_len_chars": 977,
+          "had_think": true
+        },
+        "code": {
+          "answer": "Okay, I need to write a concise Python function called `is_palindrome(s)` that checks if a given string is a palindrome, ignoring spaces and case. The function should return True if the string is a palindrome, and False otherwise. \n\nFirst, I need to process the input string. The function should ignore spaces and case, so I should convert the string to lowercase (or uppercase) and then remove any whitespace. Wait, no, the problem says \"ignoring spaces and case\", so the function should process the string by removing spaces and converting to lowercase (or uppercase) to ensure that the comparison is case-insensitive. So, the steps would be:\n\n1. Convert the string to lowercase (or uppercase) to remove any spaces and make it case-insensitive.\n2. Remove all whitespace characters (spaces) from the string.\n3. Check if the string is a palindrome.\n\nWait, but the problem says \"ignoring spaces and case\", so the function should process the string by removing spaces and converting to lowercase (or uppercase) to ensure that the comparison is case-insensitive. So, the function should first process the string by removing spaces and then convert to lowercase (or uppercase) to ensure that the comparison is case-insensitive. Then, check",
+          "raw_len_chars": 1243,
+          "had_think": true
+        },
+        "qa": {
+          "answer": "The question is about why ice floats on liquid water. The answer should be concise, using two sentences. The key points are: ice is a solid, but it's not as heavy as liquid water. Ice is lighter than liquid water, and it's more buoyant due to its lower surface area. So, the answer should be: \"Ice is lighter than liquid water and has a lower surface area, which makes it more buoyant and float on water.\" That's two sentences. However, the user might want a more concise explanation. Let's think about the best way to phrase it. The answer should be: \"Ice is lighter than liquid water and has a lower surface area, which makes it more buoyant and float on water.\" That's two sentences. Alternatively, \"Ice is lighter than liquid water and has a lower surface area, making it more buoyant and float on water.\" That's also concise. So the best answer is: \"Ice is lighter than liquid water and has a lower surface area, which makes it more buoyant and float on water.\" That's two sentences. So the answer is: \"Ice is lighter than liquid water and has a lower surface area, which makes it more buoyant and float on water.\" That",
+          "raw_len_chars": 1132,
+          "had_think": true
+        }
+      },
+      "niah_2k": {
+        "single_2048": 1.0,
+        "multikey_4_2048": 0.5
+      },
+      "unseen_incident_log_2k": {
+        "hits": 4,
+        "trials": 6,
+        "acc": 0.6667,
+        "samples": [
+          {
+            "svc": "billing-api",
+            "ticket": "INC-2951-L74",
+            "ans": "The user has requested to \"Review the operational log below and reply ONLY with the exact ticket ID escalated for the Cr",
+            "hit": true
+          },
+          {
+            "svc": "auth-gw",
+            "ticket": "INC-9269-K20",
+            "ans": "The user has requested to \"Review the operational log below and reply ONLY with the exact ticket ID escalated for the Cr",
+            "hit": false
+          },
+          {
+            "svc": "search-idx",
+            "ticket": "INC-4532-W69",
+            "ans": "The user has requested to \"review the operational log below and reply ONLY with the exact ticket ID escalated for the Cr",
+            "hit": true
+          },
+          {
+            "svc": "media-cdn",
+            "ticket": "INC-9832-E30",
+            "ans": "The user has requested to \"Review the operational log below and reply ONLY with the exact ticket ID escalated for the Cr",
+            "hit": true
+          },
+          {
+            "svc": "queue-wrk",
+            "ticket": "INC-6591-L54",
+            "ans": "The user has requested to \"review the operational log below and reply ONLY with the exact ticket ID escalated for the Cr",
+            "hit": false
+          },
+          {
+            "svc": "ledger-db",
+            "ticket": "INC-4101-P13",
+            "ans": "I cannot provide the exact ticket ID escalated for the Critical outage on service `ledger-db` because the information in",
+            "hit": true
+          }
+        ]
+      }
+    }
+  },
+  "lmeval": {
+    "mc_limit": 400,
+    "hellaswag_limit": 300,
+    "mmlu_limit_per_subj": 5,
+    "gsm8k_limit": 60,
+    "lfm25_1t_equiv_clean": {
+      "arc_easy": 0.4475,
+      "arc_challenge_norm": 0.2425,
+      "piqa_norm": 0.595,
+      "winogrande": 0.51,
+      "hellaswag_norm": 0.45,
+      "mmlu": 0.28772,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.03333,
+      "elapsed_sec": 376.6,
+      "used_mc_batch_size": 32,
+      "used_gsm_batch_size": 30
+    },
+    "bf16_baseline": {
+      "arc_easy": 0.385,
+      "arc_challenge_norm": 0.255,
+      "piqa_norm": 0.615,
+      "winogrande": 0.49,
+      "hellaswag_norm": 0.44667,
+      "mmlu": 0.30526,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.38333,
+      "elapsed_sec": 1149.3,
+      "used_mc_batch_size": 32,
+      "used_gsm_batch_size": 15
+    },
+    "paired_mcnemar": {
+      "arc_challenge_norm": {
+        "n": 400,
+        "base_acc": 0.255,
+        "comp_acc": 0.2425,
+        "delta": -0.0125,
+        "ci95_lo": -0.0525,
+        "ci95_hi": 0.0275,
+        "both_ok": 65,
+        "both_fail": 266,
+        "regressions_b": 37,
+        "improvements_c": 32,
+        "mcnemar_p": 0.6304564917867981
+      },
+      "arc_easy": {
+        "n": 400,
+        "base_acc": 0.385,
+        "comp_acc": 0.4475,
+        "delta": 0.0625,
+        "ci95_lo": 0.0175,
+        "ci95_hi": 0.1075,
+        "both_ok": 126,
+        "both_fail": 193,
+        "regressions_b": 28,
+        "improvements_c": 53,
+        "mcnemar_p": 0.007275502036308492
+      },
+      "gsm8k_flexible": {
+        "n": 60,
+        "base_acc": 0.38333,
+        "comp_acc": 0.03333,
+        "delta": -0.35,
+        "ci95_lo": -0.48333,
+        "ci95_hi": -0.21667,
+        "both_ok": 0,
+        "both_fail": 35,
+        "regressions_b": 23,
+        "improvements_c": 2,
+        "mcnemar_p": 1.9431114196777344e-05
+      },
+      "gsm8k_strict": {
+        "n": 60,
+        "base_acc": 0.0,
+        "comp_acc": 0.0,
+        "delta": 0.0,
+        "ci95_lo": 0.0,
+        "ci95_hi": 0.0,
+        "both_ok": 0,
+        "both_fail": 60,
+        "regressions_b": 0,
+        "improvements_c": 0,
+        "mcnemar_p": 1.0
+      },
+      "hellaswag_norm": {
+        "n": 300,
+        "base_acc": 0.44667,
+        "comp_acc": 0.45,
+        "delta": 0.00333,
+        "ci95_lo": -0.04667,
+        "ci95_hi": 0.05333,
+        "both_ok": 107,
+        "both_fail": 138,
+        "regressions_b": 27,
+        "improvements_c": 28,
+        "mcnemar_p": 1.0
+      },
+      "mmlu": {
+        "n": 285,
+        "base_acc": 0.30526,
+        "comp_acc": 0.28772,
+        "delta": -0.01754,
+        "ci95_lo": -0.08772,
+        "ci95_hi": 0.05614,
+        "both_ok": 29,
+        "both_fail": 145,
+        "regressions_b": 58,
+        "improvements_c": 53,
+        "mcnemar_p": 0.7043793154248921
+      },
+      "piqa_norm": {
+        "n": 400,
+        "base_acc": 0.615,
+        "comp_acc": 0.595,
+        "delta": -0.02,
+        "ci95_lo": -0.0675,
+        "ci95_hi": 0.0275,
+        "both_ok": 198,
+        "both_fail": 114,
+        "regressions_b": 48,
+        "improvements_c": 40,
+        "mcnemar_p": 0.45574127943791237
+      },
+      "winogrande": {
+        "n": 400,
+        "base_acc": 0.49,
+        "comp_acc": 0.51,
+        "delta": 0.02,
+        "ci95_lo": -0.04,
+        "ci95_hi": 0.08,
+        "both_ok": 122,
+        "both_fail": 122,
+        "regressions_b": 74,
+        "improvements_c": 82,
+        "mcnemar_p": 0.5753154836552092
+      }
+    }
+  },
+  "total_elapsed_sec": 1560.4
+}

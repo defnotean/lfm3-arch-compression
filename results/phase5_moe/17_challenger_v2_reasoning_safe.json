@@ -1,0 +1,133 @@
+{
+  "model": "LiquidAI/LFM2.5-8B-A1B",
+  "zero_leakage_generic_corpus": true,
+  "control_disk_bytes": 2504365104,
+  "status": "GATE_STOP_REAP25_PRUNED_MATH",
+  "paired_mcnemar": {},
+  "v2_preheal": {
+    "export": {
+      "save_dir": "C:\\Users\\Eating\\.gemini\\antigravity\\scratch\\lfm3-arch-compression\\models\\lfm25-beat-exl3-v2-preheal",
+      "safetensors_bytes": 2488157424,
+      "safetensors_gb": 2.4882,
+      "safetensors_gib": 2.3173,
+      "safetensors_mb": 2372.89,
+      "num_tensors": 6593
+    },
+    "fresh_load_vram_mb": 2728.9,
+    "reap_info": {
+      "orig_experts": 32,
+      "keep_k_experts": 24,
+      "cut_pct": 25.0,
+      "total_params": 6529727232,
+      "storage_gb": 12.163,
+      "kept_map_sample": {
+        "2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          14,
+          15,
+          16,
+          17,
+          18,
+          21,
+          22,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "3": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          17,
+          19,
+          20,
+          25,
+          26,
+          27,
+          29,
+          30,
+          31
+        ]
+      }
+    },
+    "pack": {
+      "packed_expert_bytes": 1756654944,
+      "packed_expert_gib": 1.636,
+      "avg_vq_bits": 2.208,
+      "elapsed_sec": 672.2
+    },
+    "wt2_test": {
+      "base": {
+        "label": "v2_preheal",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.878652,
+        "ppl": 48.359,
+        "ppl_ratio_vs_bf16": 1.4252,
+        "ppl_retention_pct": 70.17,
+        "mean_kl": 0.8625,
+        "median_kl": 0.52511,
+        "p95_kl": 2.89307,
+        "p99_kl": 5.42247,
+        "top1_agree": 0.59543,
+        "hiconf_top1_agree": 0.88355
+      }
+    },
+    "live_suite": {
+      "generations": {
+        "math": {
+          "answer": "Okay, let's see. The problem is to solve for x: 3x + 7 = 28. Wait, that's a bit confusing. Maybe it's a typo? Let me think. The equation is 3x + 7 = 28. But solving for x here? Maybe it's supposed to be 3x + 7 = 28, but that's not an equation. Wait, perhaps the problem is miswritten. Let me check again. Maybe it's supposed to be 3 + 7 = 28? No, that's not right. Or maybe it's 3x + 7 = 28, but solving for x? Wait, that doesn't make sense. Let me re-read the problem. The user wrote \"Solve for x: 3x + 7 = 28. Give the final integer.\" Hmm. Maybe there's a mistake in the problem statement. Let's try to parse it. If it's supposed to be 3x + 7 = 28, but solving for x, perhaps the equation is 3x + 7 = 28, but that's not a standard equation. Wait, maybe it's supposed to be 3 + 7 = 28",
+          "had_think": true
+        },
+        "code": {
+          "answer": "Okay, functions that check if a string is a palindrome, ignoring spaces and case. So the function should take a string, ignore spaces, and compare characters ignoring case. So the steps would be: first, remove all spaces from the string, then convert to lowercase (or uppercase) and then check if it's equal to its reverse. So the concise function would be something like:\n\ndef is_palindrome(s):\n    # process the string: remove spaces, lowercase\n    cleaned = ''.join(filter(lambda x: x != ' ', s).lower())\n    return cleaned == cleaned[::-1]\n\nBut maybe there's a more concise way. Like using a list comprehension or something. Or maybe using the built-in methods. Alternatively, we can do:\n\ndef is_palindrome(s):\n    return s.replace(' ', '').lower() == s.lower()[::-1]\n\nWait, but that's not correct because the original string's reversed part is also lowercased. So the cleaned string is lowercased, and the original reversed is lowercased. So comparing them. So that's correct. But the function is concise. So the code would be:\n\ndef is_palindrome(s):\n    return s.replace(' ', '').lower() == s.lower()[::-1]\n\nBut maybe",
+          "had_think": true
+        },
+        "qa": {
+          "answer": "Okay, I need to explain why ice floats on liquid water in two sentences. Let me think about the physics involved. Ice is solid, but it's less dense than water. Wait, density is a key factor here. Ice has a lower density than water, so it floats. But why? Maybe because ice is less dense than water. So, the density of ice is lower than that of liquid water. So, the first sentence could be something like \"Ice has a lower density than liquid water.\" Then the second sentence could explain the reason, like \"This lower density allows ice to float.\" But I need to make sure the sentences are concise and clear. Let me rephrase: \"Ice floats on liquid water due to its lower density compared to water.\" Or \"Ice floats because it is less dense than liquid water.\" Hmm, but the question is to explain why ice floats on liquid water. So the answer should be two sentences. Maybe: Ice floats on liquid water because it has a lower density than water. Or perhaps: Ice floats on liquid water due to its lower density compared to water. That seems correct. Let me check if that's accurate. Yes, ice is less dense than water, so it floats",
+          "had_think": true
+        }
+      },
+      "niah_2k": {
+        "single_2048": 0.8333,
+        "multikey_4_2048": 0.3333
+      },
+      "unseen_incident_log_2k": {
+        "hits": 6,
+        "trials": 6,
+        "acc": 1.0
+      }
+    },
+    "gsm8k": {
+      "elapsed_sec": 392.4,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.05
+    }
+  },
+  "total_elapsed_sec": 1697.8
+}

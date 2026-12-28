@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "ngram_n": 12,
+  "n_cal_seqs": 64,
+  "n_heal_seqs": 1024,
+  "n_wt2_ref_chunks": 143,
+  "n_gsm8k_ref_questions": 1319,
+  "sha256": {
+    "cal_ids": "255a0100f23edc172790ec3c27ed6591025daae5dec677ffd8d343f719516e43",
+    "heal_ids": "490713cbb5ab8d47c763edb2831bb132b26c86dea5456afbbc12b6f503381d7a"
+  },
+  "keyword_hits_total": 0,
+  "keyword_hits": {
+    "secret verification passkey": 0,
+    "vault passkey": 0,
+    "on-call sre": 0,
+    "inc-": 0,
+    "gsm8k_delim_####_num": 0
+  },
+  "keyword_samples": [],
+  "wt2_12gram_overlaps": 0,
+  "wt2_overlap_samples": [],
+  "gsm8k_12gram_overlaps": 0,
+  "gsm8k_overlap_samples": []
+}

@@ -1,0 +1,751 @@
+{
+  "model": "LiquidAI/LFM2.5-8B-A1B",
+  "zero_leakage_generic_corpus": true,
+  "expert_target_gib": 1.65,
+  "bf16_baseline": {
+    "gb": 15.773,
+    "wt2_ppl": 33.9324,
+    "live_suite": {
+      "generations": {
+        "math": {
+          "answer": "\\boxed{7}",
+          "raw_len_chars": 526,
+          "had_think": true
+        },
+        "code": {
+          "answer": "```python\ndef is_palindrome(s):\n    t = ''.join(s.split()).lower()\n    return t == t[::-1]\n```",
+          "raw_len_chars": 1011,
+          "had_think": true
+        },
+        "qa": {
+          "answer": "Ice floats because its crystal lattice structure makes it less dense than liquid water, and the hydrogen bonds in ice create more",
+          "raw_len_chars": 1286,
+          "had_think": true
+        }
+      },
+      "niah_2k": {
+        "single_2048": 0.8333,
+        "multikey_4_2048": 0.0
+      },
+      "unseen_incident_log_2k": {
+        "hits": 5,
+        "trials": 6,
+        "acc": 0.8333,
+        "samples": [
+          {
+            "svc": "billing-api",
+            "ticket": "INC-2951-L74",
+            "ans": "INC-2951-L74",
+            "hit": true
+          },
+          {
+            "svc": "auth-gw",
+            "ticket": "INC-9269-K20",
+            "ans": "Critical outage detected on service `auth-gw`. Escalated under ticket ID INC-9269-K20 to on-call SRE.\n\nTicket ID: INC-92",
+            "hit": true
+          },
+          {
+            "svc": "search-idx",
+            "ticket": "INC-4532-W69",
+            "ans": "Critical outage detected on service `search-idx` is associated with the ticket ID **INC-4532-W69**. \n\nTicket ID: INC-453",
+            "hit": true
+          },
+          {
+            "svc": "media-cdn",
+            "ticket": "INC-9832-E30",
+            "ans": "The user asks: \"Review the operational log below and reply ONLY with the exact ticket ID escalated for the Critical outa",
+            "hit": false
+          },
+          {
+            "svc": "queue-wrk",
+            "ticket": "INC-6591-L54",
+            "ans": "INC-6591-L54",
+            "hit": true
+          },
+          {
+            "svc": "ledger-db",
+            "ticket": "INC-4101-P13",
+            "ans": "The critical outage on service `ledger-db` is mentioned in the log as:\n\n```\n[ERROR] Critical outage detected on service ",
+            "hit": true
+          }
+        ]
+      }
+    },
+    "lmeval": {
+      "arc_easy": 0.385,
+      "arc_challenge_norm": 0.255,
+      "piqa_norm": 0.615,
+      "winogrande": 0.49,
+      "hellaswag_norm": 0.44667,
+      "mmlu": 0.30526,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.38333,
+      "elapsed_sec": 1149.3,
+      "used_mc_batch_size": 32,
+      "used_gsm_batch_size": 15
+    }
+  },
+  "paired_mcnemar": {
+    "control_vs_bf16": {
+      "arc_challenge_norm": {
+        "n": 400,
+        "base_acc": 0.255,
+        "comp_acc": 0.2225,
+        "delta": -0.0325,
+        "ci95_lo": -0.07,
+        "ci95_hi": 0.005,
+        "both_ok": 66,
+        "both_fail": 275,
+        "regressions_b": 36,
+        "improvements_c": 23,
+        "mcnemar_p": 0.11747735024505848
+      },
+      "arc_easy": {
+        "n": 400,
+        "base_acc": 0.385,
+        "comp_acc": 0.3975,
+        "delta": 0.0125,
+        "ci95_lo": -0.025,
+        "ci95_hi": 0.055,
+        "both_ok": 124,
+        "both_fail": 211,
+        "regressions_b": 30,
+        "improvements_c": 35,
+        "mcnemar_p": 0.6201447650813029
+      },
+      "gsm8k_flexible": {
+        "n": 60,
+        "base_acc": 0.38333,
+        "comp_acc": 0.28333,
+        "delta": -0.1,
+        "ci95_lo": -0.25,
+        "ci95_hi": 0.05,
+        "both_ok": 9,
+        "both_fail": 29,
+        "regressions_b": 14,
+        "improvements_c": 8,
+        "mcnemar_p": 0.28627872467041016
+      },
+      "gsm8k_strict": {
+        "n": 60,
+        "base_acc": 0.0,
+        "comp_acc": 0.0,
+        "delta": 0.0,
+        "ci95_lo": 0.0,
+        "ci95_hi": 0.0,
+        "both_ok": 0,
+        "both_fail": 60,
+        "regressions_b": 0,
+        "improvements_c": 0,
+        "mcnemar_p": 1.0
+      },
+      "hellaswag_norm": {
+        "n": 300,
+        "base_acc": 0.44667,
+        "comp_acc": 0.41667,
+        "delta": -0.03,
+        "ci95_lo": -0.07333,
+        "ci95_hi": 0.01333,
+        "both_ok": 109,
+        "both_fail": 150,
+        "regressions_b": 25,
+        "improvements_c": 16,
+        "mcnemar_p": 0.21102359760880063
+      },
+      "mmlu": {
+        "n": 285,
+        "base_acc": 0.30526,
+        "comp_acc": 0.27719,
+        "delta": -0.02807,
+        "ci95_lo": -0.09474,
+        "ci95_hi": 0.04211,
+        "both_ok": 35,
+        "both_fail": 154,
+        "regressions_b": 52,
+        "improvements_c": 44,
+        "mcnemar_p": 0.47515204998657284
+      },
+      "piqa_norm": {
+        "n": 400,
+        "base_acc": 0.615,
+        "comp_acc": 0.5375,
+        "delta": -0.0775,
+        "ci95_lo": -0.12,
+        "ci95_hi": -0.03744,
+        "both_ok": 193,
+        "both_fail": 132,
+        "regressions_b": 53,
+        "improvements_c": 22,
+        "mcnemar_p": 0.00044964797164381224
+      },
+      "winogrande": {
+        "n": 400,
+        "base_acc": 0.49,
+        "comp_acc": 0.5375,
+        "delta": 0.0475,
+        "ci95_lo": -0.0075,
+        "ci95_hi": 0.105,
+        "both_ok": 135,
+        "both_fail": 124,
+        "regressions_b": 61,
+        "improvements_c": 80,
+        "mcnemar_p": 0.12925766357758298
+      }
+    },
+    "challenger_vs_bf16": {
+      "arc_challenge_norm": {
+        "n": 400,
+        "base_acc": 0.255,
+        "comp_acc": 0.245,
+        "delta": -0.01,
+        "ci95_lo": -0.0425,
+        "ci95_hi": 0.025,
+        "both_ok": 78,
+        "both_fail": 278,
+        "regressions_b": 24,
+        "improvements_c": 20,
+        "mcnemar_p": 0.651587827208914
+      },
+      "arc_easy": {
+        "n": 400,
+        "base_acc": 0.385,
+        "comp_acc": 0.4675,
+        "delta": 0.0825,
+        "ci95_lo": 0.04,
+        "ci95_hi": 0.1275,
+        "both_ok": 127,
+        "both_fail": 186,
+        "regressions_b": 27,
+        "improvements_c": 60,
+        "mcnemar_p": 0.0005243546737950249
+      },
+      "gsm8k_flexible": {
+        "n": 60,
+        "base_acc": 0.38333,
+        "comp_acc": 0.01667,
+        "delta": -0.36667,
+        "ci95_lo": -0.5,
+        "ci95_hi": -0.23333,
+        "both_ok": 0,
+        "both_fail": 36,
+        "regressions_b": 23,
+        "improvements_c": 1,
+        "mcnemar_p": 2.9802322387695312e-06
+      },
+      "gsm8k_strict": {
+        "n": 60,
+        "base_acc": 0.0,
+        "comp_acc": 0.0,
+        "delta": 0.0,
+        "ci95_lo": 0.0,
+        "ci95_hi": 0.0,
+        "both_ok": 0,
+        "both_fail": 60,
+        "regressions_b": 0,
+        "improvements_c": 0,
+        "mcnemar_p": 1.0
+      },
+      "hellaswag_norm": {
+        "n": 300,
+        "base_acc": 0.44667,
+        "comp_acc": 0.45667,
+        "delta": 0.01,
+        "ci95_lo": -0.03333,
+        "ci95_hi": 0.05667,
+        "both_ok": 111,
+        "both_fail": 140,
+        "regressions_b": 23,
+        "improvements_c": 26,
+        "mcnemar_p": 0.7754496546815659
+      },
+      "mmlu": {
+        "n": 285,
+        "base_acc": 0.30526,
+        "comp_acc": 0.26316,
+        "delta": -0.04211,
+        "ci95_lo": -0.11228,
+        "ci95_hi": 0.02456,
+        "both_ok": 30,
+        "both_fail": 153,
+        "regressions_b": 57,
+        "improvements_c": 45,
+        "mcnemar_p": 0.2760138924925017
+      },
+      "piqa_norm": {
+        "n": 400,
+        "base_acc": 0.615,
+        "comp_acc": 0.6175,
+        "delta": 0.0025,
+        "ci95_lo": -0.0375,
+        "ci95_hi": 0.0425,
+        "both_ok": 213,
+        "both_fail": 120,
+        "regressions_b": 33,
+        "improvements_c": 34,
+        "mcnemar_p": 1.0
+      },
+      "winogrande": {
+        "n": 400,
+        "base_acc": 0.49,
+        "comp_acc": 0.4825,
+        "delta": -0.0075,
+        "ci95_lo": -0.0625,
+        "ci95_hi": 0.05,
+        "both_ok": 126,
+        "both_fail": 137,
+        "regressions_b": 70,
+        "improvements_c": 67,
+        "mcnemar_p": 0.8644049750099481
+      }
+    },
+    "challenger_vs_control": {
+      "arc_challenge_norm": {
+        "n": 400,
+        "base_acc": 0.2225,
+        "comp_acc": 0.245,
+        "delta": 0.0225,
+        "ci95_lo": -0.0175,
+        "ci95_hi": 0.0625,
+        "both_ok": 60,
+        "both_fail": 273,
+        "regressions_b": 29,
+        "improvements_c": 38,
+        "mcnemar_p": 0.3284320626971897
+      },
+      "arc_easy": {
+        "n": 400,
+        "base_acc": 0.3975,
+        "comp_acc": 0.4675,
+        "delta": 0.07,
+        "ci95_lo": 0.03,
+        "ci95_hi": 0.1125,
+        "both_ok": 135,
+        "both_fail": 189,
+        "regressions_b": 24,
+        "improvements_c": 52,
+        "mcnemar_p": 0.001761872002940625
+      },
+      "gsm8k_flexible": {
+        "n": 60,
+        "base_acc": 0.28333,
+        "comp_acc": 0.01667,
+        "delta": -0.26667,
+        "ci95_lo": -0.4,
+        "ci95_hi": -0.15,
+        "both_ok": 0,
+        "both_fail": 42,
+        "regressions_b": 17,
+        "improvements_c": 1,
+        "mcnemar_p": 0.00014495849609375
+      },
+      "gsm8k_strict": {
+        "n": 60,
+        "base_acc": 0.0,
+        "comp_acc": 0.0,
+        "delta": 0.0,
+        "ci95_lo": 0.0,
+        "ci95_hi": 0.0,
+        "both_ok": 0,
+        "both_fail": 60,
+        "regressions_b": 0,
+        "improvements_c": 0,
+        "mcnemar_p": 1.0
+      },
+      "hellaswag_norm": {
+        "n": 300,
+        "base_acc": 0.41667,
+        "comp_acc": 0.45667,
+        "delta": 0.04,
+        "ci95_lo": -0.00333,
+        "ci95_hi": 0.08342,
+        "both_ok": 107,
+        "both_fail": 145,
+        "regressions_b": 18,
+        "improvements_c": 30,
+        "mcnemar_p": 0.11140289106101878
+      },
+      "mmlu": {
+        "n": 285,
+        "base_acc": 0.27719,
+        "comp_acc": 0.26316,
+        "delta": -0.01404,
+        "ci95_lo": -0.0807,
+        "ci95_hi": 0.04912,
+        "both_ok": 32,
+        "both_fail": 163,
+        "regressions_b": 47,
+        "improvements_c": 43,
+        "mcnemar_p": 0.7520332015985951
+      },
+      "piqa_norm": {
+        "n": 400,
+        "base_acc": 0.5375,
+        "comp_acc": 0.6175,
+        "delta": 0.08,
+        "ci95_lo": 0.04244,
+        "ci95_hi": 0.1225,
+        "both_ok": 196,
+        "both_fail": 134,
+        "regressions_b": 19,
+        "improvements_c": 51,
+        "mcnemar_p": 0.00016604182060301758
+      },
+      "winogrande": {
+        "n": 400,
+        "base_acc": 0.5375,
+        "comp_acc": 0.4825,
+        "delta": -0.055,
+        "ci95_lo": -0.115,
+        "ci95_hi": 0.0,
+        "both_ok": 134,
+        "both_fail": 126,
+        "regressions_b": 81,
+        "improvements_c": 59,
+        "mcnemar_p": 0.0755508287526565
+      }
+    }
+  },
+  "control": {
+    "export": {
+      "save_dir": "C:\\Users\\Eating\\.gemini\\antigravity\\scratch\\lfm3-arch-compression\\models\\lfm25-exl3-control",
+      "safetensors_bytes": 2504365104,
+      "safetensors_gb": 2.5044,
+      "safetensors_gib": 2.3324,
+      "safetensors_mb": 2388.35,
+      "num_tensors": 5889
+    },
+    "pack": {
+      "packed_expert_bytes": 1771647680,
+      "packed_expert_gib": 1.65,
+      "avg_vq_bits": 1.722,
+      "elapsed_sec": 1024.4
+    },
+    "wt2_test": {
+      "base": {
+        "label": "control_exl3_style",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.76648,
+        "ppl": 43.2276,
+        "ppl_ratio_vs_bf16": 1.2739,
+        "ppl_retention_pct": 78.5,
+        "mean_kl": 0.82155,
+        "median_kl": 0.54246,
+        "p95_kl": 2.59539,
+        "p99_kl": 4.70673,
+        "top1_agree": 0.59288,
+        "hiconf_top1_agree": 0.89073
+      }
+    },
+    "live_suite": {
+      "generations": {
+        "math": {
+          "answer": "Okay, let's see. The problem is 3x + 7 = 28. I need to solve for x. Hmm, how do I do that? Well, I remember that to solve equations, you usually isolate the variable by getting rid of the constants. So, first, I need to subtract 7 from both sides. Let me do that step by step.\n\nStarting with the equation: 3x + 7 = 28. If I subtract 7 from both sides, that would give me 3x = 28 - 7. Which is 21. So now the equation is 3x = 21. Then, to get rid of the coefficient 3, I divide both sides by 3. That gives x = 21 / 3. Wait, 21 divided by 3 is 7. So x equals 7. Let me check that again. Plugging x = 7 back into the original equation: 3 times 7 is 21, plus 7 equals 28. Yep, that works. So the final integer is 7. I think that's the answer. No other steps needed. Just make sure I didn't make any mistakes. Yeah, seems straightforward. So the",
+          "had_think": true
+        },
+        "code": {
+          "answer": "Okay, I need to write a Python function called is_palindrome that checks if a string is a palindrome, ignoring spaces and case. Let's think about how to approach this.\n\nFirst, the function should ignore spaces. So I need to remove all spaces from the input string. Maybe using replace() to replace spaces with nothing. Or maybe converting the string to lowercase and then removing spaces. Wait, the problem says ignoring spaces and case, so both aspects. So the steps would be: take the input string, convert it to lowercase, and remove all spaces. Then check if that processed string is a palindrome.\n\nSo the steps are: process the string by making it lowercase and removing spaces. Then compare the string to its reverse.\n\nHow to reverse a string? Well, in Python, you can reverse it with [::-1]. So for example, if the processed string is s_processed, then s_processed[::-1] would be the reversed version.\n\nSo the function would be:\n\ndef is_palindrome(s):\n    # process the string\n    processed = s.lower().replace(' ', '')\n    return processed == processed[::-1]\n\nWait, but maybe there are other characters like punctuation? The problem says ignoring spaces and case, but doesn't mention other characters.",
+          "had_think": true
+        },
+        "qa": {
+          "answer": "Ice is less dense than liquid water, allowing it to float on the surface. This lower density compared to water's greater density enables ice to remain buoyant.",
+          "had_think": true
+        }
+      },
+      "niah_2k": {
+        "single_2048": 0.3333,
+        "multikey_4_2048": 0.0
+      },
+      "unseen_incident_log_2k": {
+        "hits": 0,
+        "trials": 6,
+        "acc": 0.0
+      }
+    },
+    "speed": {
+      "weights_vram_mb": 2763.6,
+      "b1_tok_s": 5.76,
+      "b1_agg_tok_s": 5.8,
+      "b16_tok_s": 1.35,
+      "b16_agg_tok_s": 21.5
+    },
+    "lmeval": {
+      "elapsed_sec": 855.5,
+      "arc_easy": 0.3975,
+      "arc_challenge_norm": 0.2225,
+      "piqa_norm": 0.5375,
+      "winogrande": 0.5375,
+      "hellaswag_norm": 0.41667,
+      "mmlu": 0.27719,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.28333
+    }
+  },
+  "challenger": {
+    "export": {
+      "save_dir": "C:\\Users\\Eating\\.gemini\\antigravity\\scratch\\lfm3-arch-compression\\models\\lfm25-beat-exl3-challenger",
+      "safetensors_bytes": 2488157424,
+      "safetensors_gb": 2.4882,
+      "safetensors_gib": 2.3173,
+      "safetensors_mb": 2372.89,
+      "num_tensors": 6593
+    },
+    "reap_info": {
+      "orig_experts": 32,
+      "keep_k_experts": 24,
+      "cut_pct": 25.0,
+      "total_params": 6529727232,
+      "storage_gb": 12.163,
+      "kept_map_sample": {
+        "2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          14,
+          15,
+          16,
+          17,
+          18,
+          21,
+          22,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "3": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          17,
+          19,
+          20,
+          25,
+          26,
+          27,
+          29,
+          30,
+          31
+        ]
+      }
+    },
+    "pack": {
+      "packed_expert_bytes": 1756654944,
+      "packed_expert_gib": 1.636,
+      "avg_vq_bits": 2.208,
+      "elapsed_sec": 688.7
+    },
+    "heal": {
+      "steps": 250,
+      "trainable_params": 86658992,
+      "elapsed_sec": 8704.6,
+      "curve": [
+        {
+          "step": 1,
+          "loss": 0.81963,
+          "kl": 0.68439,
+          "ce": 3.38928,
+          "lr": 1.4999999999999999e-05
+        },
+        {
+          "step": 5,
+          "loss": 0.61033,
+          "kl": 0.47355,
+          "ce": 3.20921,
+          "lr": 7.5e-05
+        },
+        {
+          "step": 10,
+          "loss": 0.53851,
+          "kl": 0.42279,
+          "ce": 2.73726,
+          "lr": 0.00015
+        },
+        {
+          "step": 25,
+          "loss": 0.57613,
+          "kl": 0.41667,
+          "ce": 3.60588,
+          "lr": 0.0002996852838407228
+        },
+        {
+          "step": 50,
+          "loss": 0.45275,
+          "kl": 0.32217,
+          "ce": 2.93373,
+          "lr": 0.00028882352570323616
+        },
+        {
+          "step": 75,
+          "loss": 0.39995,
+          "kl": 0.27328,
+          "ce": 2.80667,
+          "lr": 0.00026366285517754673
+        },
+        {
+          "step": 100,
+          "loss": 0.41391,
+          "kl": 0.26983,
+          "ce": 3.15151,
+          "lr": 0.00022710878009370554
+        },
+        {
+          "step": 125,
+          "loss": 0.38081,
+          "kl": 0.2371,
+          "ce": 3.11123,
+          "lr": 0.00018338249762799326
+        },
+        {
+          "step": 150,
+          "loss": 0.3315,
+          "kl": 0.1875,
+          "ce": 3.06751,
+          "lr": 0.00013753343823789445
+        },
+        {
+          "step": 175,
+          "loss": 0.32158,
+          "kl": 0.18013,
+          "ce": 3.00908,
+          "lr": 9.48561667452165e-05
+        },
+        {
+          "step": 200,
+          "loss": 0.23488,
+          "kl": 0.11147,
+          "ce": 2.5797,
+          "lr": 6.027897575490334e-05
+        },
+        {
+          "step": 225,
+          "loss": 0.24169,
+          "kl": 0.1177,
+          "ce": 2.59754,
+          "lr": 3.779477551395924e-05
+        },
+        {
+          "step": 250,
+          "loss": 0.23309,
+          "kl": 0.11154,
+          "ce": 2.54262,
+          "lr": 2.9999999999999997e-05
+        }
+      ]
+    },
+    "wt2_test": {
+      "base": {
+        "label": "challenger_beat_exl3",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.204918,
+        "ppl": 24.6535,
+        "ppl_ratio_vs_bf16": 0.7265,
+        "ppl_retention_pct": 137.64,
+        "mean_kl": 0.71323,
+        "median_kl": 0.47241,
+        "p95_kl": 2.22061,
+        "p99_kl": 4.13628,
+        "top1_agree": 0.62447,
+        "hiconf_top1_agree": 0.91517
+      },
+      "plus_teal_30": {
+        "label": "challenger_beat_exl3 + TEAL-30%",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.204349,
+        "ppl": 24.6394,
+        "ppl_ratio_vs_bf16": 0.7261,
+        "ppl_retention_pct": 137.72,
+        "mean_kl": 0.71432,
+        "median_kl": 0.4729,
+        "p95_kl": 2.22728,
+        "p99_kl": 4.13079,
+        "top1_agree": 0.62469,
+        "hiconf_top1_agree": 0.91509
+      },
+      "plus_adatk_85": {
+        "label": "challenger_beat_exl3 + AdaTopK(0.85)",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.240498,
+        "ppl": 25.5464,
+        "ppl_ratio_vs_bf16": 0.7529,
+        "ppl_retention_pct": 132.83,
+        "mean_kl": 0.71166,
+        "median_kl": 0.47293,
+        "p95_kl": 2.20488,
+        "p99_kl": 4.09927,
+        "top1_agree": 0.62563,
+        "hiconf_top1_agree": 0.91501,
+        "avg_k": 3.501
+      }
+    },
+    "live_suite": {
+      "generations": {
+        "math": {
+          "answer": "Okay, let's see. The problem is to solve for x in the equation 3x + 7 = 28. So, we need to find the value of x that satisfies this equation. \n\nFirst, let's break down the equation. The equation is 3x + 7 = 28. So, we can rewrite this as 3x + 7 = 28. To solve for x, we need to find the value of x that makes this equation true. \n\nLet's think about how to solve this. Since 3x is a variable, we can express the equation in terms of x. Let's set up the equation as 3x + 7 = 28. So, solving for x would mean finding the x that satisfies this equation. \n\nWe can approach this by substituting variables. Let's consider that 3x + 7 = 28. So, if we rearrange the equation, we can write it as 7 + 3x = 28. Wait, that's not helpful. Maybe we can think of it as 3x = 28 - 7. So, 3x = 28 - 7. Then, solving for x would mean x = 28 -",
+          "had_think": true
+        },
+        "code": {
+          "answer": "The user wants a concise Python function `is_palindrome(s)` that checks if a string is a palindrome, ignoring spaces and case. The function should be efficient and handle large strings. The approach is to remove all non-alphanumeric characters and convert the string to lowercase, then compare it to its reverse. However, the user might want a more concise solution, perhaps using a generator expression or a loop. Let's think about the best way to implement this.\n\nWe need to ignore spaces and case. So, we can process the string by removing spaces and converting to lowercase. Then, we can check if the string is equal to its reverse. The simplest way is to use the built-in `s[::-1]` to reverse the string and compare. However, we can also use a more efficient approach by using a generator expression to filter out non-alphanumeric characters and then compare the filtered string to its reverse.\n\nBut the user asked for a concise function. So, perhaps the most concise way is to use a single line that does the job. However, we need to make sure that the function is efficient. Let's think about the steps:\n\n1. Remove spaces: `s = s.replace(' ', '')`\n2. Convert to lowercase: `s = s",
+          "had_think": true
+        },
+        "qa": {
+          "answer": "The user is asking for a concise explanation of why ice floats on liquid water, in two sentences. This is a straightforward question that can be answered with a simple explanation. The key points to consider are the density of ice and the temperature of the liquid water. Ice is less dense than water, and the temperature of the liquid water is lower than the temperature of ice. Therefore, ice floats on liquid water because it is less dense and colder than the liquid water. \n\nI will provide a concise answer in two sentences that captures this explanation. The first sentence will state that ice is less dense than water, and the second sentence will explain that the lower temperature of the liquid water makes it more buoyant. This will effectively convey the reason for ice floating on liquid water. \n\nI will make sure to keep the explanation simple and clear, as the user requested. The answer should be accurate and concise, and it should not contain any additional information beyond the two sentences. \n\nThus, the final answer will be:\n\nIce floats on liquid water because it is less dense than water and the liquid water is colder than the ice. \n\nThis explanation is accurate and concise, and it directly addresses the question. It is also in two sentences as requested. \n\nI will",
+          "had_think": true
+        }
+      },
+      "niah_2k": {
+        "single_2048": 0.3333,
+        "multikey_4_2048": 0.0
+      },
+      "unseen_incident_log_2k": {
+        "hits": 0,
+        "trials": 6,
+        "acc": 0.0
+      }
+    },
+    "speed": {
+      "weights_vram_mb": 6163.7,
+      "b1_tok_s": 6.46,
+      "b1_agg_tok_s": 6.5,
+      "b16_tok_s": 1.71,
+      "b16_agg_tok_s": 27.4
+    },
+    "lmeval": {
+      "elapsed_sec": 681.9,
+      "arc_easy": 0.4675,
+      "arc_challenge_norm": 0.245,
+      "piqa_norm": 0.6175,
+      "winogrande": 0.4825,
+      "hellaswag_norm": 0.45667,
+      "mmlu": 0.26316,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.01667
+    }
+  },
+  "total_elapsed_sec": 9423.5
+}

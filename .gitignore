@@ -1,0 +1,22 @@
+# Python / virtualenvs / caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Large model weights & binary tensor caches (keep tiny JSON paired outcomes in cache/)
+models/
+cache/*.pt
+
+# Raw per-sample lm-eval dumps and archives (~70 MB; curated JSON summaries & reports are tracked)
+results/**/lm_eval/
+results/**/*.zip
+
+# Local logs, temp, env, OS junk
+*.log
+*.tmp
+.env
+.env.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,231 @@
+{
+  "format": "fitq-model/1",
+  "name": "lfm2_moe",
+  "describes": "LiquidAI LFM2.5-8B-A1B (model_type lfm2_moe): 24 hybrid layers (18 ShortConv + 6 GQA full_attention), hidden 2048, layers 0-1 dense SwiGLU MLP (w1/w2/w3, width 7168), layers 2-23 MoE (32 experts, width 1792, top-4, sigmoid + expert_bias router with norm_topk_prob=true), tied embeddings, vocab 128000.",
+  "match": {
+    "model_type": [
+      "lfm2_moe"
+    ]
+  },
+  "prefix": "model.",
+  "roles": [
+    {
+      "role": "attn",
+      "match": "{layer}self_attn\\.(q|k|v|out)_proj\\.weight$",
+      "kind": "packed"
+    },
+    {
+      "role": "linear_attn",
+      "match": "{layer}conv\\.(in_proj|out_proj)\\.weight$",
+      "kind": "packed"
+    },
+    {
+      "role": "exact_misc",
+      "match": "{layer}conv\\.conv\\.weight$",
+      "kind": "exact"
+    },
+    {
+      "role": "mlp",
+      "match": "{layer}feed_forward\\.(w1|w2|w3)\\.weight$",
+      "kind": "packed"
+    },
+    {
+      "role": "experts",
+      "match": "{layer}feed_forward\\.experts\\.\\d+\\.(w1|w2|w3)\\.weight$",
+      "kind": "packed"
+    },
+    {
+      "role": "router",
+      "match": "{layer}feed_forward\\.(gate\\.weight|expert_bias)$",
+      "kind": "exact"
+    },
+    {
+      "role": "norms",
+      "match": "{layer}(operator_norm|ffn_norm|self_attn\\.(q|k)_layernorm)\\.weight$",
+      "kind": "exact"
+    },
+    {
+      "role": "norms",
+      "match": "{prefix}embedding_norm\\.weight$",
+      "kind": "exact"
+    },
+    {
+      "role": "embedding",
+      "match": "{prefix}embed_tokens\\.weight$",
+      "kind": "int8row"
+    },
+    {
+      "role": "head",
+      "match": "^lm_head\\.weight$",
+      "kind": "plain8"
+    }
+  ],
+  "linear_roles": {
+    "self_attn.q_proj": "attn",
+    "self_attn.k_proj": "attn",
+    "self_attn.v_proj": "attn",
+    "self_attn.out_proj": "attn",
+    "conv.in_proj": "linear_attn",
+    "conv.out_proj": "linear_attn",
+    "feed_forward.w1": "mlp",
+    "feed_forward.w2": "mlp",
+    "feed_forward.w3": "mlp"
+  },
+  "rounding": {
+    "onesided": [
+      "self_attn.v_proj",
+      "feed_forward.w1",
+      "feed_forward.w3"
+    ],
+    "shared_expert_inputs": []
+  },
+  "rounding_note": "Standard one-sided rounding for attention V and dense MLP gate/up (w1/w3); two-sided for out_proj, conv, and dense/expert down_proj (w2).",
+  "engine_groups": [
+    [
+      "self_attn.q_proj",
+      "self_attn.k_proj",
+      "self_attn.v_proj"
+    ],
+    [
+      "feed_forward.w1",
+      "feed_forward.w3"
+    ]
+  ],
+  "budget": {
+    "groups": {
+      "self_attn.q_proj": "attn_in",
+      "self_attn.k_proj": "attn_in",
+      "self_attn.v_proj": "attn_in",
+      "self_attn.out_proj": "attn_out",
+      "conv.in_proj": "la_in",
+      "conv.out_proj": "la_out",
+      "feed_forward.w1": "mlp_in",
+      "feed_forward.w3": "mlp_in",
+      "feed_forward.w2": "mlp_out"
+    },
+    "group_patterns": []
+  },
+  "architecture": {
+    "code_path": "lfm2_moe",
+    "transformers_module": "transformers.models.lfm2_moe.modeling_lfm2_moe",
+    "classes": {
+      "layer": "Lfm2MoeDecoderLayer",
+      "norm": "Lfm2MoeRMSNorm",
+      "rotary": "Lfm2MoeRotaryEmbedding",
+      "inmemory_model": null
+    },
+    "text_config": null,
+    "layer_types": {
+      "full_attention": "create_causal_mask",
+      "conv": "create_causal_mask"
+    },
+    "default_layer_type": "full_attention",
+    "moe": true,
+    "experts": {
+      "module": "feed_forward.experts",
+      "router": "feed_forward.gate",
+      "layout": "per_expert_checkpoint"
+    },
+    "routers": {},
+    "fp32_leaves": [
+      "expert_bias"
+    ],
+    "embedding": "embed_tokens.weight",
+    "final_norm": "embedding_norm.weight",
+    "head": "lm_head.weight",
+    "drafting": null,
+    "no_grad_linears": [],
+    "inmemory": false
+  },
+  "config_keys": {
+    "layers": [
+      "num_hidden_layers"
+    ],
+    "hidden_size": [
+      "hidden_size"
+    ],
+    "num_experts": [
+      "num_experts"
+    ],
+    "experts_per_token": [
+      "num_experts_per_tok"
+    ],
+    "expert_width": [
+      "moe_intermediate_size"
+    ],
+    "drafting_layers": []
+  },
+  "chat_template": {
+    "file": "tokenizer_config.json",
+    "turn_start": "<|im_start|>",
+    "turn_end": "<|im_end|>",
+    "roles": {
+      "system": "system",
+      "user": "user",
+      "assistant": "assistant",
+      "tool": "tool"
+    },
+    "think_start": "<think>",
+    "think_end": "</think>",
+    "tool_call": {
+      "syntax": null,
+      "start": null,
+      "end": null,
+      "tools_start": null,
+      "tools_end": null
+    },
+    "stop": [
+      "<|im_end|>",
+      "<|endoftext|>"
+    ],
+    "thinking_switch": "enable_thinking",
+    "effort_switch": null
+  },
+  "sampling": {
+    "thinking": {
+      "temperature": 0.1,
+      "top_p": 0.95,
+      "top_k": 50
+    },
+    "template_kwargs": {},
+    "source": "LFM2.5-8B-A1B local evaluation config",
+    "think_max_new": 1024,
+    "think_max_len": 4096
+  },
+  "generation": {
+    "name": "LFM2.5-MoE",
+    "models": [
+      "LFM2.5-8B-A1B"
+    ],
+    "source": "LiquidAI"
+  },
+  "memory": {
+    "kv_bytes_per_token": "count('full_attention') * 2 * num_key_value_heads * (hidden_size // num_attention_heads) * 2",
+    "kv_bytes_per_token_check": null,
+    "host_side": {
+      "contains": [],
+      "prefixes": []
+    },
+    "embedding_on_card": "int8row",
+    "cards": 1,
+    "card_gib": 16,
+    "card_after_load_gib": 15.0,
+    "reserve_gib": 1.0,
+    "load_overhead_gib": 0.5,
+    "scoring_cap_gib": 14.0,
+    "source": "LFM2.5-8B-A1B hybrid (6 full_attention + 18 ShortConv layers)",
+    "kv_replicated": false,
+    "state_gib_per_seq": 0.0
+  },
+  "protect": {
+    "share_min": 0.99,
+    "floor_bits": 4,
+    "source": "standard FITQ default"
+  },
+  "verified": false,
+  "tp_sharding": {
+    "col_sharded": [],
+    "row_sharded": [],
+    "replicated": []
+  }
+}

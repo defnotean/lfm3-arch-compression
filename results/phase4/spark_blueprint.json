@@ -1,0 +1,181 @@
+{
+  "preset": "deepseek-v41-flash",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "raw_total_params_b": 763.2,
+  "raw_hf_gb": 510.3,
+  "raw_breakdown_gb": {
+    "engram_tables_nvme_offload": 197.0,
+    "routed_experts_mxfp4": 288.0,
+    "dense_spine": 15.0,
+    "dspark_and_vision": 10.0
+  },
+  "hardware": {
+    "device": "1x NVIDIA DGX Spark (GB10)",
+    "total_ram_gb": 128.0,
+    "usable_ram_gb": 115.0,
+    "peak_bw_gbps": 273.0,
+    "sustained_bw_gbps": 220.0,
+    "dense_fp4_tflops": 500.0,
+    "sparse_fp4_tflops": 1000.0,
+    "target_tok_s": 80.0,
+    "target_eff_bytes_per_accepted_tok_gb": 2.75
+  },
+  "lfm3_calibration": {
+    "dfloat11_bpw_baseline": 10.6025,
+    "dfloat11_bpw_healed": 10.609,
+    "dfloat11_entropy_drift_bits": 0.0065,
+    "dfloat11_lossless_reduction_pct": 33.73,
+    "l18_global_attn_kv_cut_pct": 16.67,
+    "champ_arch_param_cut_pct": 20.48,
+    "champ_w4_g128_bf16emb_ratio": 3.147,
+    "champ_w4_g128_q8emb_ratio": 4.114,
+    "champ_w4_g128_niah_single_pct": 100.0,
+    "champ_w4_g128_niah_4key_pct": 100.0
+  },
+  "lfm25_moe_calibration": {
+    "total_params": 8467856832,
+    "routed_experts_pct": 91.53,
+    "dfloat11_experts_bpw": 10.5716,
+    "cross_expert_down_cos": 0.0,
+    "cross_expert_down_base_var": 0.0313,
+    "cross_expert_gu_cos": 0.0043,
+    "caldera_2b_l02_l22_val_act_r2_range": [
+      0.8176,
+      0.8936
+    ],
+    "hyper_moe_r256_val_act_r2_range": [
+      -0.4328,
+      0.3051
+    ],
+    "tile_formula_val_act_r2_max": 0.015,
+    "teal_30_kl": 0.0376,
+    "teal_30_hctop1_pct": 99.97,
+    "adatk_85_avg_k_ratio": 0.88,
+    "adatk_85_kl": 0.0984,
+    "adatk_85_hctop1_pct": 99.7,
+    "adatk_75_avg_k_ratio": 0.73,
+    "w4_g128_ratio": 3.116,
+    "w4_g128_kl": 0.1089,
+    "w4_g128_hctop1_pct": 99.49,
+    "reap_50_dspark_5tok_reuse_mult": 2.22,
+    "reap_50_adatk85_uniq_pct": 75.0,
+    "reap_375_60step_heal_kl_drop_pct": 39.1
+  },
+  "paths": {
+    "baseline_fp4": {
+      "label": "Baseline FP4 (Engram NVMe offload only, no compression)",
+      "experts_ram_gb": 288.0,
+      "spine_gb": 15.0,
+      "dspark_vision_gb": 10.0,
+      "engram_hot_cache_gb": 5.0,
+      "total_ram_gb": 318.0,
+      "fits_128gb_spark": false,
+      "spare_kv_gb": 0.0,
+      "max_kv_tokens_millions": 0.0,
+      "eff_bytes_per_accepted_tok_gb": 8.8,
+      "meets_2p75_gb_budget": false,
+      "est_decode_tok_s": 25.0,
+      "meets_80_tok_s": false,
+      "ridge_ops_per_byte": 2272.7,
+      "decode_ops_per_byte": 3.6,
+      "idle_compute_headroom_x": 625.0,
+      "max_concurrency_est": {
+        "L=2048": 0,
+        "L=8192": 0,
+        "L=32768": 0
+      }
+    },
+    "path_a_pure_fp4": {
+      "label": "Path A: Pure FP4 + REAP/MoBE (3.4x) + AdaTopK (avg 3.9/6) + REAPxDSpark (2.5x)",
+      "experts_ram_gb": 84.71,
+      "spine_gb": 15.0,
+      "dspark_vision_gb": 10.0,
+      "engram_hot_cache_gb": 5.0,
+      "total_ram_gb": 114.71,
+      "fits_128gb_spark": true,
+      "spare_kv_gb": 0.29,
+      "max_kv_tokens_millions": 0.35,
+      "eff_bytes_per_accepted_tok_gb": 2.288,
+      "meets_2p75_gb_budget": true,
+      "est_decode_tok_s": 96.2,
+      "meets_80_tok_s": true,
+      "ridge_ops_per_byte": 2272.7,
+      "decode_ops_per_byte": 9.1,
+      "idle_compute_headroom_x": 250.0,
+      "max_concurrency_est": {
+        "L=2048": 173,
+        "L=8192": 43,
+        "L=32768": 10
+      }
+    },
+    "path_b_caldera_2b": {
+      "label": "Path B: REAP-40% + 2.0b CALDERA Experts (3.5x) + AdaTopK (avg 4.0/6) + REAPxDSpark (2.4x)",
+      "experts_ram_gb": 81.36,
+      "spine_gb": 15.0,
+      "dspark_vision_gb": 10.0,
+      "engram_hot_cache_gb": 5.0,
+      "total_ram_gb": 111.36,
+      "fits_128gb_spark": true,
+      "spare_kv_gb": 3.64,
+      "max_kv_tokens_millions": 4.4,
+      "eff_bytes_per_accepted_tok_gb": 1.15,
+      "meets_2p75_gb_budget": true,
+      "est_decode_tok_s": 191.2,
+      "meets_80_tok_s": true,
+      "ridge_ops_per_byte": 2272.7,
+      "decode_ops_per_byte": 18.5,
+      "idle_compute_headroom_x": 122.5,
+      "max_concurrency_est": {
+        "L=2048": 2146,
+        "L=8192": 536,
+        "L=32768": 134
+      }
+    },
+    "path_b_teal_spec": {
+      "label": "Path B+TEAL: REAP-40% + 2.0b CALDERA + AdaTopK + TEAL-30% + REAPxDSpark (2.4x)",
+      "experts_ram_gb": 81.36,
+      "spine_gb": 15.0,
+      "dspark_vision_gb": 10.0,
+      "engram_hot_cache_gb": 5.0,
+      "total_ram_gb": 111.36,
+      "fits_128gb_spark": true,
+      "spare_kv_gb": 3.64,
+      "max_kv_tokens_millions": 4.4,
+      "eff_bytes_per_accepted_tok_gb": 0.805,
+      "meets_2p75_gb_budget": true,
+      "est_decode_tok_s": 273.2,
+      "meets_80_tok_s": true,
+      "ridge_ops_per_byte": 2272.7,
+      "decode_ops_per_byte": 18.5,
+      "idle_compute_headroom_x": 122.5,
+      "max_concurrency_est": {
+        "L=2048": 2146,
+        "L=8192": 536,
+        "L=32768": 134
+      }
+    },
+    "path_b_teal_nospec": {
+      "label": "Path B (no spec): REAP-40% + 2.0b CALDERA + AdaTopK + TEAL-30%",
+      "experts_ram_gb": 81.36,
+      "spine_gb": 15.0,
+      "dspark_vision_gb": 10.0,
+      "engram_hot_cache_gb": 5.0,
+      "total_ram_gb": 111.36,
+      "fits_128gb_spark": true,
+      "spare_kv_gb": 3.64,
+      "max_kv_tokens_millions": 4.4,
+      "eff_bytes_per_accepted_tok_gb": 1.933,
+      "meets_2p75_gb_budget": true,
+      "est_decode_tok_s": 113.8,
+      "meets_80_tok_s": true,
+      "ridge_ops_per_byte": 2272.7,
+      "decode_ops_per_byte": 7.7,
+      "idle_compute_headroom_x": 294.1,
+      "max_concurrency_est": {
+        "L=2048": 2146,
+        "L=8192": 536,
+        "L=32768": 134
+      }
+    }
+  }
+}

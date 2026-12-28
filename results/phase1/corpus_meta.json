@@ -1,0 +1,28 @@
+{
+  "cal_seqs": 128,
+  "eval_seqs": 48,
+  "seq_len": 1024,
+  "seed": 42,
+  "sources": {
+    "prose": {
+      "source": "HuggingFaceFW/fineweb-edu:sample-10BT",
+      "cal_tokens": 32768,
+      "eval_tokens": 12288
+    },
+    "math": {
+      "source": "openai/gsm8k:main/train",
+      "cal_tokens": 32768,
+      "eval_tokens": 12288
+    },
+    "code": {
+      "source": "iamtarun/python_code_instructions_18k_alpaca:train",
+      "cal_tokens": 32768,
+      "eval_tokens": 12288
+    },
+    "chat": {
+      "source": "HuggingFaceH4/ultrachat_200k:train_sft",
+      "cal_tokens": 32768,
+      "eval_tokens": 12288
+    }
+  }
+}

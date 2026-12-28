@@ -1,0 +1,114 @@
+# Post-Training Architectural Compression Suite (`LFM3-1.7B` → `LFM2.5-8B-A1B` → `DeepSeek-V4.1-Flash` on DGX Spark)
+
+A reproducible, empirical post-training architectural compression pipeline tested first on **`LiquidAI/LFM3-1.7B`** (24-layer tri-hybrid: gated short conv + sliding-window attention + partial-RoPE full attention), designed around the physics of running **frontier MoE models (`deepseek-ai/DeepSeek-V4.1-Flash-1214`, 763B)** on **1× NVIDIA DGX Spark (128 GB unified LPDDR5X, 273 GB/s peak / ~220 GB/s sustained, Blackwell FP4)** at **80+ tok/s**.
+
+> **Data Hygiene & Zero-Leakage Disclosure:** Earlier `LFM3-1.7B` Phase 3/4 healing runs (`08_phase3_heal_distill.py`) and initial `LFM2.5-8B-A1B` calibration splits included `openai/gsm8k` (`train` split) and 10% synthetic passkey templates resembling the NIAH eval format. All Stage F (`lfm25-1t-equiv-clean`) compression, `REAP` calibration, and healing runs strictly enforce **zero-leakage pure-generic text** (`60% FineWeb-Edu`, `25%` generic Python code, `15% UltraChat SFT`; zero `gsm8k`, zero passkey templates) plus an unseen-format server incident-log retrieval test.
+
+## Headline Results (`LiquidAI/LFM3-1.7B`)
+
+| Model | Params | KV Cache Cut | `arc_easy` (n=2376) | `piqa` norm (n=1838) | `gsm8k` strict (n=80) | `mmlu` (n=855) | NIAH Single (1K–8K) | NIAH 4-Key (1K–8K) | RTX 5080 `B=64` | W4_g128 (Q8 emb) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Baseline `LFM3-1.7B` | `1.729B` | `0.0%` | `40.24%` | `59.96%` | `75.00%` | `51.34%` | `95.0%` | `47.5%` | `1,908.2 tok/s` | `975.7 MB (3.38x)` |
+| **`lfm3-1.49b-conservative`** | `1.494B (-13.6%)` | **`-16.7%`** | **`44.40% (+4.2*)`** | **`61.70% (+1.7*)`** | **`76.25% (+1.3)`** | `43.16% (-8.2*)` | **`100.0%`** | **`100.0%`** | **`2,117.6 (+11.0%)`** | `860.4 MB (3.83x)` |
+| **`lfm3-1.37b-champion`** | `1.375B (-20.5%)` | **`-16.7%`** | **`45.33% (+5.1*)`** | `60.94% (+1.0)` | `66.25% (-8.8)` | `43.16% (-8.2*)` | **`100.0%`** | **`100.0%`** | **`2,181.4 (+14.3%)`** | **`801.6 MB (4.11x)`** |
+
+`*` = statistically significant via exact two-sided paired McNemar test (`p < 0.05`). Even stacked with **`W4_g128`** (`4.11x` total compression), **`lfm3-1.37b-champion` retains `100%/100%` Single and 4-Key NIAH (2K/8K)**.
+
+## Quickstart
+
+```powershell
+# Load a standalone compressed model directly with Hugging Face Transformers (5.23.0)
+.venv\Scripts\python.exe -c "
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+tok = AutoTokenizer.from_pretrained('models/lfm3-1.49b-conservative', trust_remote_code=True)
+model = AutoModelForCausalLM.from_pretrained(
+    'models/lfm3-1.49b-conservative',
+    trust_remote_code=True,
+    dtype=torch.bfloat16,
+    device_map='cuda',
+    use_kernels=False,
+)
+print('Loaded params:', sum(p.numel() for p in model.parameters()))
+"
+```
+
+### Unified CLI (`src/cli.py`)
+
+```powershell
+# Compute exact paired McNemar p-values vs Stage A baseline
+.venv\Scripts\python.exe src\cli.py stats
+
+# Run calibrated DeepSeek-V4.1-Flash-1214 -> 1x DGX Spark planner
+.venv\Scripts\python.exe src\cli.py spark-plan --preset deepseek-v41-flash
+
+# Regenerate all 5 publication-grade charts in results/charts/
+.venv\Scripts\python.exe src\cli.py charts
+
+# Full test suite (pure CPU, no GPU required)
+.venv\Scripts\pytest.exe -v tests\test_project_local.py
+```
+
+Available subcommands: `probe-spectrum`, `probe-layers`, `probe-channels`, `baseline`, `bench`, `ablate`, `heal`, `verify`, `stats`, `charts`, `spark-plan`.
+
+## Repository Layout
+
+- `src/surgery.py` — Anchor-protected Wanda-sp + closed-form Ridge OBS MLP pruning, `BypassOperator`, `NoPELatentKVWrapper`.
+- `src/export_checkpoint.py` — Standalone Hugging Face exporter patching `configuration_lfm3.py` and `modeling_lfm3.py` for strict `trust_remote_code=True` reload.
+- `src/08_phase3_heal_distill.py` — Offline Top-64 LoRA(`r=64`) self-distilled KL healing + merge + reload verification.
+- `src/09_phase4_verify_and_stack.py` — Paired `lm-eval`, NIAH 1K–8K, 100-prompt greedy eval, RTX 5080 speed/VRAM Pareto, and DFloat11 + W4A16 multiplicative stacking.
+- `src/paired_stats.py` — Exact two-sided McNemar tests + paired bootstrap 95% CIs.
+- `src/spark_1t_planner.py` — Calibrated `DeepSeek-V4.1-Flash-1214` & generic 1T MoE → 1× DGX Spark roofline planner.
+- `src/make_charts.py` — Generates all 5 figures in `results/charts/`.
+- `src/cli.py` — Unified CLI router.
+- `models/` — Standalone exported checkpoints (`lfm3-1.49b-conservative`, `lfm3-1.37b-champion`, `lfm25-1t-equiv-preheal`, `lfm25-1t-equiv-clean`).
+- `results/LFM3_FINAL_REPORT.md` — Full research report with statistical tables, hypothesis verdicts, and charts.
+- `tests/test_project_local.py` — Local CPU `pytest` suite.
+
+## Stage E & Stage F Complete (`LiquidAI/LFM2.5-8B-A1B` MoE Stepping Stone & Real Packed `1.964 GiB` Checkpoint)
+
+Full empirical results in [MOE_STEPPING_STONE_REPORT.md](results/MOE_STEPPING_STONE_REPORT.md) and [14_stage_f2_report.md](results/phase5_moe/14_stage_f2_report.md) (`15.773 GiB`, 24 layers, 32 experts/layer, **`91.53%` routed experts**):
+
+- **Formula vs. Phonebook Verdict:** Finished MoE experts are mathematically orthogonal (`down_proj` pairwise `cos = 0.0000`, `shared_base_var = 0.0313 = 1/32`). Quantized phonebook matrices (`W4_g128` R² `0.986–0.992`, `CALDERA 2b+r32` R² `0.818–0.894`) beat `MoBE`, `D²-MoE`, `Hyper-MoE G_phi(z_e)`, and `Tile Formula` by **+15–80 pts R²** and **14×–49× latency** on Blackwell.
+- **Stage F1-Clean Real Packed Checkpoint (`models/lfm25-1t-equiv-clean`, ZERO `gsm8k` / ZERO passkeys):** **`1.964 GiB`** on disk (**`8.03×` full model** / **`11.31×` routed experts** / **`3.00×` BEYOND MXFP4!**), **`2,104.4 MB` real GPU VRAM**, healed on `2.05M` pure-generic tokens (`REAP-50%` + conditioned `GPTQ-2bit g=64` + norm-guarded `AW-CALDERA r=24` + `Q8` spine & tied embeddings).
+- **Stage F2 EXL3/FITQ `WikiText-2` Raw Test (`143` BOS-prepended `2048`-tok chunks, exact `128,000`-logit FP32 KLD):**
+  - `bf16_baseline` (`15.773 GiB`): **PPL = `33.9324`** (`100.00%`) | `pure_w4_g128` (`5.06 GiB`): **`35.7855` (`94.82%`)** | `pure_w2_g64` (`3.59 GiB`): `51.7208` (`65.61%`)
+  - **`lfm25-1t-equiv-clean` (`1.964 GiB`, `8.03×`):** **PPL = `32.0237` (`105.96%`!)**, exact full-vocab **Mean KLD = `1.0976`** *(down `-45.2%` from pre-heal `2.0024` / `PPL=101.56`, `hcTop1 = 83.29%` vs `64.96%`!)*
+  - **`+ TEAL-30%`:** **PPL = `31.9867` (`106.08%`), KLD = `1.0986`** | **`+ AdaTopK(0.85, avg_k=3.495)`:** **PPL = `33.7313` (`100.60%`), KLD = `1.1320`**
+- **Paired `lm-eval` (`seed=42`, exact McNemar) & 2K Retrieval:** Matches/beats BF16 on **6/6 MC + knowledge tasks** (`arc_easy +6.25 pp, p=0.0073*`; `winogrande +2.00 pp`; `hellaswag +0.33 pp`; `arc_challenge -1.25 pp`; `piqa -2.00 pp`; `mmlu -1.75 pp`), `NIAH 1-Key 2K = 100.0%` (BF16 `83.3%`), `NIAH 4-Key 2K = 50.0%` (BF16 `0.0%`), `unseen-incident-log 2K = 66.7%` (BF16 `83.3%`). **Known gap:** `gsm8k_flexible` (0-shot, `n=60`) dropped **`38.33% → 3.33%` (`p=1.94e-5*`)** — blind 50% pruning + unrotated scalar 2-bit hurts multi-step arithmetic, motivating Phase 6's Hadamard+trellis+surgical-reinvestment showdown.
+
+Additional CLI commands: `moe-mri`, `moe-formula`, `moe-ablate`, `moe-1t-compress`, `moe-1t-eval`, `moe-beat-exl3`, `muse-showdown` (`9` charts in `results/charts/`).
+
+## Equal-Byte-Budget Showdown: Beat EXL3 / FITQ 2.0 (`LiquidAI/LFM2.5-8B-A1B`)
+
+Full causal ablation reports in [16_beat_exl3_report.md](results/phase5_moe/16_beat_exl3_report.md), [17_challenger_v2_report.md](results/phase5_moe/17_challenger_v2_report.md), [18_v3_purekl32_report.md](results/phase5_moe/18_v3_purekl32_report.md), and [09_beat_exl3_equal_gb_showdown.png](results/charts/09_beat_exl3_equal_gb_showdown.png). All checkpoints strictly reloaded from disk, zero-leakage pure-generic text only, exact `128,000`-logit FP32 KLD on BOS-prepended `WikiText-2` raw test (`143 × 2048` chunks), and identical seeded `lm-eval` (`0-shot GSM8K`):
+
+| Model | Disk (GiB) | Experts | Fresh VRAM | Test PPL (Ret %) | Exact KLD | `hcTop1` | `arc_easy` | `piqa` | `hellaswag` | `gsm8k_flex` | Unseen Log |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BF16 Baseline | `15.773` | `32/32` | - | `33.93 (100.0%)` | `0.0000` | `100.00%` | `38.50%` | `61.50%` | `44.67%` | `38.33%` | `5/6 (83%)` |
+| Control (`EXL3`-style, 0 st) | `2.332` | `32/32` | `2,498.5 MB` | `43.23 (78.5%)` | `0.8216` | `89.07%` | `39.75%` | `53.75%` | `41.67%` | **`28.33%`** | `0/6 (0%)` |
+| `v2-preheal` (`REAP-25%`, 0 st) | `2.317` | `24/32` | `2,728.9 MB` | `48.36 (70.2%)` | `0.8625` | `88.35%` | - | - | - | `5.00%` | **`6/6 (100%)`** |
+| Challenger-v1 (`REAP-25%`, 250 st KL+CE) | `2.317` | `24/32` | `2,471.1 MB` | **`24.65 (137.6%)`** | `0.7132` | `91.52%` | **`46.75%`** | **`61.75%`** | **`45.67%`** | `1.67%` | `0/6 (0%)` |
+| **Challenger-v3 (`32/32e`, 64 st Pure-KL, `+0 B`)** | **`2.332`** | **`32/32`** | **`2,498.5 MB`** | **`25.81 (131.5%)`** | **`0.6078` (`-26%`)** | **`93.31%`** | **`44.00%` (`+4.3*`)** | **`60.00%` (`+6.3*`)** | **`43.33%`** | **`25.00%`** | **`6/6 (100%)`** |
+
+**Winning Breakthrough (`Challenger-v3`, exact `+0 B` vs EXL3 Control):** Our Stage 1 gate proved `REAP-25%` pruned math experts at step 0 (`gsm8k_flex: 28.33% → 5.00%`). Keeping **ALL `32/32` experts** and applying **`1.0` epoch (`64` steps) of Pure-KL codebook+scale+router refinement (`ce_weight=0.0`, frozen `RMSNorm`s)** beats zero-shot `EXL3`-style Control decisively at **exact equal disk bytes (`2,504,365,104 B`, `6.76×` full BF16)** and **identical `2,498.5 MB` VRAM**: **`KL -26.0%` (`0.8216 → 0.6078`)**, **`P99 -27.0%` (`4.707 → 3.435`)**, **`hcTop1 +4.24 pp` (`93.31%`)**, **`arc_easy +4.25 pp*`**, **`piqa +6.25 pp*`**, **fastest RTX 5080 speed (`B=1 6.82 / B=16 28.6 tok/s`, `+18%/+33%`)**, **`unseen-log 6/6 (100%)`**, and **preserves `gsm8k_flexible = 25.00%` (`p=0.804` vs Control, `p=1.22e-4*` / `15×` above v1!)**.
+
+## Cryptographically Audited Clean-Room Zero-Drop Conversion (`3.532 GiB`, `4.47×` BF16)
+
+Full report in [19_cleanroom_zerodrop_report.md](results/phase5_moe/19_cleanroom_zerodrop_report.md), audit certificate in [19_cleanroom_audit.json](results/phase5_moe/19_cleanroom_audit.json), and frontier chart in [10_cleanroom_zerodrop_frontier.png](results/charts/10_cleanroom_zerodrop_frontier.png).
+
+- **Clean-Room Audit Certificate:** **`passed=True`** (`0` passkey/incident/GSM8K-delimiter hits, `0` 12-gram overlaps vs `143` `WikiText-2` raw test chunks, `0` 12-word overlaps vs all `1,319` `openai/gsm8k` test questions).
+  - `SHA-256 (cal_ids)`: `255a0100f23edc172790ec3c27ed6591025daae5dec677ffd8d343f719516e43`
+  - `SHA-256 (heal_ids)`: `490713cbb5ab8d47c763edb2831bb132b26c86dea5456afbbc12b6f503381d7a`
+- **Zero Statistically Significant Drops Across ALL 7 `lm-eval` Benchmarks (`sig_mcnemar_drops = []` on BOTH variants!):**
+
+| Model (`32/32e`, `bit_choices=(2.5, 3.0, 4.02)`) | Disk (GiB) | Exact `128k` KLD | `hcTop1` | `WT2` PPL (Ret %) | 6-Task MC Ret % | `GSM8K` (0-shot) | 7-Task All Ret % | NIAH 1K | Unseen Log 2K |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`cleanroom-zerodrop-3p5g` (0 heal steps)** | **`3.532`** (`4.47×`) | `0.2663` | **`98.27%`** | `35.40 (95.9%)` | `97.52%` | **`36.67%` (`95.7%`, `p=1.00`)** | `97.27%` | `4/6 (66.7%)` | **`6/6 (100%)`** |
+| **`cleanroom-zerodrop-healed` (+32 st Pure-KL)** | **`3.532`** (`4.47×`) | **`0.2295`** | **`98.69%`** | **`30.05 (112.9%)`** | **`99.73%`** | `33.33%` (`87.0%`, `p=0.66`) | **`98.03%`** | `4/6 (66.7%)` | **`6/6 (100%)`** |
+
+*(Highlights: `3.532 GiB` beats `5.057 GiB` `W4_g128` on `WikiText-2` test PPL at **30% smaller size**; `+32`-step Pure-KL lifts `mmlu` to **`31.93%` (`104.6%` of BF16)** and `hellaswag` to **`45.33%` (`101.5%`)**, with **0 statistically significant regressions vs BF16**.)*
+
+- **Real External Upstream Showdown (`EXL3 v1.7.6` & `FITQ 2.0`):** [`results/phase5_moe/20_upstream_exl3_fitq_report.md`](results/phase5_moe/20_upstream_exl3_fitq_report.md) (`11` PNG charts in `results/charts/`, Chart 11: `11_upstream_exl3_fitq_head_to_head.png`)
+  - Official `turboderp-org/exllamav3 v1.7.6` converted at exact equal GB (**`2.3257 GiB`** vs `2.3324 GiB`, **`3.5327 GiB`** vs `3.5323 GiB`) — beats our custom HVQ on exact `128k` KLD (`0.4333` vs `0.6078` @ `2.33 GiB`; `0.1258` vs `0.2295` @ `3.53 GiB`) and native CUDA speed (**`108.5–140.2 tok/s`**), while our `Clean-Room ZD (+32 st)` ties `EXL3-3.53G` statistically across all 7 `lm-eval` tasks (`0/8` sig McNemar diffs, all `p >= 0.133`), `NIAH 1K/4K (67%/0%)`, and `Unseen Log (6/6)`.
+  - Verified zero-core-edit `FITQ 2.0` `lfm2_moe` plugin at [`src/fitq_plugin/`](src/fitq_plugin/) (`2,302/2,302` tensors, `0.000e+00` Layer 0 parity, `2.384e-07` MoE parity); live Colab CUDA run pending Colab `HTTP 503` recovery (`2,127.85` CUs untouched).

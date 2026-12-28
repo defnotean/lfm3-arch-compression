@@ -1,0 +1,230 @@
+{
+  "model": "LiquidAI/LFM2.5-8B-A1B",
+  "zero_leakage_generic_corpus": true,
+  "baseline_bf16_gb": 15.773,
+  "reap_info": {
+    "total_kept": 352,
+    "orig_total": 704,
+    "cut_pct": 50.0
+  },
+  "pack_info": {
+    "kept_experts_per_layer": {
+      "2": 16,
+      "3": 16,
+      "4": 16,
+      "5": 16,
+      "6": 16,
+      "7": 16,
+      "8": 16,
+      "9": 16,
+      "10": 16,
+      "11": 16,
+      "12": 16,
+      "13": 16,
+      "14": 16,
+      "15": 16,
+      "16": 16,
+      "17": 16,
+      "18": 16,
+      "19": 16,
+      "20": 16,
+      "21": 16,
+      "22": 16,
+      "23": 16
+    },
+    "packed_expert_gb": 1.277,
+    "expert_ratio_vs_bf16": 11.306,
+    "expert_ratio_vs_mxfp4": 3.003,
+    "elapsed_sec": 518.8
+  },
+  "preheal_export": {
+    "save_dir": "C:\\Users\\Eating\\.gemini\\antigravity\\scratch\\lfm3-arch-compression\\models\\lfm25-1t-equiv-preheal",
+    "safetensors_bytes": 2367063416,
+    "safetensors_gb": 2.204,
+    "safetensors_mb": 2257.41,
+    "num_tensors": 596
+  },
+  "export": {
+    "save_dir": "C:\\Users\\Eating\\.gemini\\antigravity\\scratch\\lfm3-arch-compression\\models\\lfm25-1t-equiv-clean",
+    "safetensors_bytes": 2109014960,
+    "safetensors_gb": 1.964,
+    "safetensors_mb": 2011.31,
+    "num_tensors": 597,
+    "full_model_ratio_vs_bf16": 8.031
+  },
+  "healing": {
+    "steps": 250,
+    "trainable_params": 85657600,
+    "elapsed_sec": 1835.6,
+    "curve": [
+      {
+        "step": 0,
+        "tokens_seen": 0,
+        "train_loss": null,
+        "tier1": {
+          "nan": false,
+          "kl_method": "top128_lumped_tail",
+          "mean_kl": 1.32835,
+          "median_kl": 0.844,
+          "p95_kl": 4.49079,
+          "p99_kl": 7.38727,
+          "mean_jsd": 0.21655,
+          "top1_agree": 0.51015,
+          "top1_in_top5": 0.79281,
+          "hiconf_top1_agree": 0.73961
+        }
+      },
+      {
+        "step": 50,
+        "tokens_seen": 409600,
+        "train_loss": 0.75839,
+        "tier1": {
+          "nan": false,
+          "kl_method": "top128_lumped_tail",
+          "mean_kl": 0.53718,
+          "median_kl": 0.3284,
+          "p95_kl": 1.78202,
+          "p99_kl": 3.61035,
+          "mean_jsd": 0.10584,
+          "top1_agree": 0.68053,
+          "top1_in_top5": 0.92148,
+          "hiconf_top1_agree": 0.91872
+        }
+      },
+      {
+        "step": 100,
+        "tokens_seen": 819200,
+        "train_loss": 0.66475,
+        "tier1": {
+          "nan": false,
+          "kl_method": "top128_lumped_tail",
+          "mean_kl": 0.51335,
+          "median_kl": 0.30027,
+          "p95_kl": 1.69046,
+          "p99_kl": 3.48656,
+          "mean_jsd": 0.10157,
+          "top1_agree": 0.68995,
+          "top1_in_top5": 0.92368,
+          "hiconf_top1_agree": 0.92644
+        }
+      },
+      {
+        "step": 150,
+        "tokens_seen": 1228800,
+        "train_loss": 0.56864,
+        "tier1": {
+          "nan": false,
+          "kl_method": "top128_lumped_tail",
+          "mean_kl": 0.50184,
+          "median_kl": 0.30055,
+          "p95_kl": 1.66963,
+          "p99_kl": 3.51308,
+          "mean_jsd": 0.09979,
+          "top1_agree": 0.68933,
+          "top1_in_top5": 0.92735,
+          "hiconf_top1_agree": 0.93122
+        }
+      },
+      {
+        "step": 200,
+        "tokens_seen": 1638400,
+        "train_loss": 0.43856,
+        "tier1": {
+          "nan": false,
+          "kl_method": "top128_lumped_tail",
+          "mean_kl": 0.50373,
+          "median_kl": 0.29676,
+          "p95_kl": 1.68335,
+          "p99_kl": 3.58526,
+          "mean_jsd": 0.09886,
+          "top1_agree": 0.6886,
+          "top1_in_top5": 0.92478,
+          "hiconf_top1_agree": 0.92902
+        }
+      },
+      {
+        "step": 250,
+        "tokens_seen": 2048000,
+        "train_loss": 0.41891,
+        "tier1": {
+          "nan": false,
+          "kl_method": "top128_lumped_tail",
+          "mean_kl": 0.49974,
+          "median_kl": 0.29326,
+          "p95_kl": 1.67334,
+          "p99_kl": 3.462,
+          "mean_jsd": 0.09832,
+          "top1_agree": 0.693,
+          "top1_in_top5": 0.9271,
+          "hiconf_top1_agree": 0.9327
+        }
+      }
+    ]
+  },
+  "reloaded_eval": {
+    "base": {
+      "nan": false,
+      "kl_method": "top128_lumped_tail",
+      "mean_kl": 0.49966,
+      "median_kl": 0.29127,
+      "p95_kl": 1.68477,
+      "p99_kl": 3.46242,
+      "mean_jsd": 0.09836,
+      "top1_agree": 0.69386,
+      "top1_in_top5": 0.92674,
+      "hiconf_top1_agree": 0.9327
+    },
+    "plus_teal_30": {
+      "nan": false,
+      "kl_method": "top128_lumped_tail",
+      "mean_kl": 0.50132,
+      "median_kl": 0.2925,
+      "p95_kl": 1.69247,
+      "p99_kl": 3.51824,
+      "mean_jsd": 0.09868,
+      "top1_agree": 0.69019,
+      "top1_in_top5": 0.92637,
+      "hiconf_top1_agree": 0.92975
+    },
+    "plus_adatk_85": {
+      "avg_k": 3.459,
+      "tier1": {
+        "nan": false,
+        "kl_method": "top128_lumped_tail",
+        "mean_kl": 0.52095,
+        "median_kl": 0.31015,
+        "p95_kl": 1.75205,
+        "p99_kl": 3.60702,
+        "mean_jsd": 0.10206,
+        "top1_agree": 0.68579,
+        "top1_in_top5": 0.92551,
+        "hiconf_top1_agree": 0.92681
+      }
+    }
+  },
+  "live_smoke": {
+    "generations": {
+      "math": "<think>\nThe problem is to find the integer x such that when you multiply 3x and 7, the result is 28. This is a straightforward multiplication problem. Let's think about the possible values of x that satisfy this condition.\n\nFirst, we can consider the possible values of x. Since x is a number, we can test each value to see if it satisfies the condition. The condition is that 3x + 7 = 28. So, we",
+      "code": "<think>\nOkay, I need to write a concise Python function called `is_palindrome(s)` that checks if a given string is a palindrome, ignoring spaces and case. The function should return True if the string is a palindrome, and False otherwise. \n\nFirst, I need to process the input string. The function should ignore spaces and case, so I should convert the string to lowercase (or uppercase) and then remove any whitespace. Wait, no, the problem says \"ignoring",
+      "qa": "<think>\nThe question is about why ice floats on liquid water. The answer should be concise, using two sentences. The key points are: ice is a solid, but it's not as heavy as liquid water. Ice is lighter than liquid water, and it's more buoyant due to its lower surface area. So, the answer should be: \"Ice is lighter than liquid water and has a lower surface area, which makes it more buoyant and float on water.\""
+    },
+    "niah_2k": {
+      "single_2048": 1.0,
+      "multikey_4_2048": 0.5
+    },
+    "unseen_incident_log_2k": {
+      "hits": 0,
+      "trials": 6,
+      "acc": 0.0
+    }
+  },
+  "speed_rtx5080": {
+    "weights_vram_mb": 2104.4,
+    "b1_tok_s": 8.84,
+    "b1_agg_tok_s": 8.8,
+    "b16_tok_s": 3.53,
+    "b16_agg_tok_s": 56.5
+  },
+  "total_elapsed_sec": 2890.0,
+  "reload_pos_emb_fix": true
+}
