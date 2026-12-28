@@ -16,6 +16,26 @@ A reproducible, empirical post-training architectural compression pipeline teste
 
 ## Quickstart
 
+### Pre-Trained Checkpoints (GitHub Releases)
+
+Large `.safetensors` weights are hosted on GitHub Releases (split into `1.85 GB` chunks to stay under GitHub's 2 GiB per-asset limit, with `SHA256SUMS*.txt`):
+
+- **LFM2.5-8B-A1B `EXL3 + Pure-KL (+0 B)` Checkpoints (`1.90G` / `2.33G` / `3.53G`) + Clean-Room Audit Bundle:** [`v1.0-exl3-purekl-checkpoints`](https://github.com/defnotean/lfm3-arch-compression/releases/tag/v1.0-exl3-purekl-checkpoints)
+- **LFM3-1.7B Standalone Hugging Face Checkpoints (`1.49B` / `1.37B`):** [`v1.0-lfm3-checkpoints`](https://github.com/defnotean/lfm3-arch-compression/releases/tag/v1.0-lfm3-checkpoints)
+
+```powershell
+# Reassemble and extract on Windows (PowerShell / cmd)
+cmd /c copy /b lfm25-exl3-1p90g-healed.zip.001+lfm25-exl3-1p90g-healed.zip.002 lfm25-exl3-1p90g-healed.zip
+Expand-Archive lfm25-exl3-1p90g-healed.zip -DestinationPath models
+```
+
+```bash
+# Reassemble, verify, and extract on Linux / macOS
+cat lfm25-exl3-1p90g-healed.zip.* > lfm25-exl3-1p90g-healed.zip
+sha256sum -c SHA256SUMS.txt
+unzip lfm25-exl3-1p90g-healed.zip -d models/
+```
+
 ```powershell
 # Load a standalone compressed model directly with Hugging Face Transformers (5.23.0)
 .venv\Scripts\python.exe -c "
