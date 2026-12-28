@@ -118,8 +118,8 @@ def _make_chart12(unified: Dict[str, Any], out_path: str) -> None:
         "EXL3-2.33G + Pure-KL (+0 B)": (2.62, max(0.06, by_name["EXL3-2.33G + Pure-KL (+0 B)"]["mean_kl"] - 0.055)),
         "Clean-Room ZD (Ours, 0 st)": (3.53, 0.365),
         "Clean-Room ZD (Ours, +32 st)": (3.18, 0.245),
-        "Vanilla EXL3-3.53G": (3.20, 0.145),
-        "EXL3-3.53G + Pure-KL (+0 B)": (3.20, max(0.035, by_name["EXL3-3.53G + Pure-KL (+0 B)"]["mean_kl"] - 0.035)),
+        "Vanilla EXL3-3.53G": (3.20, 0.160),
+        "EXL3-3.53G + Pure-KL (+0 B)": (3.20, 0.068),
     }
     for r in rows:
         if r["name"] == "BF16 Baseline":
@@ -157,12 +157,17 @@ def _make_chart12(unified: Dict[str, Any], out_path: str) -> None:
 
     # Panel B: Clean-Room Held-Out Generic Val KL Healing Curves
     hl = unified["heal_logs"]
-    for tag, lbl, col, ls in [
-        ("exl3_2p33g_purekl", "EXL3-2.33G (lr=2e-3, 64 st)", PAL["blue"], "-"),
-        ("exl3_3p53g_purekl", "EXL3-3.53G (lr=1e-3, 48 st)", PAL["purple"], "-"),
+    mbs_lbl, acc_lbl = 4, 4
+    for tag, prefix, col, ls in [
+        ("exl3_2p33g_purekl", "EXL3-2.33G", PAL["blue"], "-"),
+        ("exl3_3p53g_purekl", "EXL3-3.53G", PAL["purple"], "-"),
     ]:
         if tag not in hl:
             continue
+        cfg_t = hl[tag]["config"]
+        mbs_lbl = cfg_t.get("mbs", mbs_lbl)
+        acc_lbl = cfg_t.get("acc", acc_lbl)
+        lbl = f"{prefix} (lr={cfg_t['lr']:.0e}, {cfg_t['steps']} st)"
         vc = hl[tag]["val_curve"]
         xs = [p["step"] for p in vc]
         ys = [p["val_kl"] for p in vc]
@@ -172,12 +177,14 @@ def _make_chart12(unified: Dict[str, Any], out_path: str) -> None:
         ax2.scatter([bs], [bk], s=140, marker="*", color=PAL["green"], edgecolor="white", linewidth=0.7, zorder=6)
         ax2.annotate(
             f"{bk:.4f}\n(Δ={bk - hl[tag]['hf_val_kl_0']:+.4f})",
-            xy=(bs, bk), xytext=(bs, bk + (0.018 if "2p33g" in tag else -0.028)),
+            xy=(bs, bk), xytext=(bs - (0 if "2p33g" in tag else 1.5), bk + (0.025 if "2p33g" in tag else 0.028)),
             ha="center", va="center", fontsize=7.5, fontweight="bold", color=col,
             bbox=dict(boxstyle="round,pad=0.16", fc="white", ec=col, lw=0.5, alpha=0.92),
         )
+    ax2.set_ylim(0.08, 0.39)
+    ax2.set_xlim(-1, 34)
     ax2.set_title("B. Clean-Room Held-Out Generic Val KL Curves (Zero WT2/GSM8K)", fontsize=11, fontweight="bold", color=PAL["slate"])
-    ax2.set_xlabel("Pure-KL Optimization Step (mbs=4, acc=2, unique seqs)", fontsize=9.5, fontweight="bold", color=PAL["slate"])
+    ax2.set_xlabel(f"Pure-KL Optimization Step (mbs={mbs_lbl}, acc={acc_lbl}, unique seqs)", fontsize=9.5, fontweight="bold", color=PAL["slate"])
     ax2.set_ylabel("Generic Val Top-64+Tail KL (nats)", fontsize=9.5, fontweight="bold", color=PAL["slate"])
     ax2.legend(loc="upper right", fontsize=7.6, frameon=True, facecolor="white", edgecolor="#CBD5E1")
 
@@ -202,7 +209,8 @@ def _make_chart12(unified: Dict[str, Any], out_path: str) -> None:
     ax3.set_xticklabels(t_labels, fontsize=8.4)
     ax3.set_ylabel("Accuracy Delta: Healed − Vanilla EXL3 (pp)", fontsize=9.2, fontweight="bold", color=PAL["slate"])
     ax3.set_title("C. Paired McNemar: EXL3 + Pure-KL (+0 B) vs Vanilla EXL3 (* p<0.05)", fontsize=11, fontweight="bold", color=PAL["slate"])
-    ax3.legend(loc="best", fontsize=7.6, frameon=True, facecolor="white", edgecolor="#CBD5E1")
+    ax3.set_ylim(-6.0, 7.8)
+    ax3.legend(loc="lower left", fontsize=7.6, frameon=True, facecolor="white", edgecolor="#CBD5E1")
 
     # Panel D: Native RTX 5080 Blackwell Decode Speed & VRAM Invariance
     spd_names = [
@@ -389,10 +397,18 @@ def main() -> None:
     _make_chart12(unified, chart_path)
 
     # Write Markdown Report
+    cfg_sample = hlogs["exl3_2p33g_purekl"]["config"]
+    exp_only = bool(cfg_sample.get("experts_only", False))
+    n_wrap = int(cfg_sample.get("wrapped_linears", 2112 if exp_only else 2178))
+    scope_desc = (
+        f"the `{n_wrap:,}` routed MoE expert `LinearEXL3` modules (high-precision spine `conv`/`self_attn`/`dense_ffn`, `lm_head`, `embed_tokens`, `trellis`, `mul1`, `RMSNorm`s, and MoE routers strictly **FROZEN**)"
+        if exp_only
+        else f"the `{n_wrap:,}` transformer `LinearEXL3` modules (`lm_head`, `embed_tokens`, `trellis`, `mul1`, `RMSNorm`s, `ShortConv` kernels, and MoE routers strictly **FROZEN**)"
+    )
     md = [
         "# `+0 B` Pure-KL Hadamard-Channel (`suh`/`svh`) Healing on Real Upstream `EXL3 v1.7.6`",
         "",
-        f"> **100% Clean-Room & Exact `+0 B` Proof:** Trained ONLY FP32 multiplicative scales folded algebraically into the existing `float16` `suh`/`svh` vectors of the `2,178` transformer `LinearEXL3` modules (`lm_head`, `embed_tokens`, `trellis`, `mul1`, `RMSNorm`s, `ShortConv` kernels, and MoE routers strictly **FROZEN**). Pure-KL (`ce=0.0`) on audited `cache/lfm25_generic_heal_1024.pt` (`SHA-256 = {unified['cleanroom_heal_sha256']}`, `0` WT2/GSM8K/passkey overlaps). Checkpoint selection used **only** held-out generic `cache/lfm25_generic_teacher_eval.pt`. Reloaded and benchmarked with **unmodified native upstream `ExLlamaV3 v1.7.6`**.",
+        f"> **100% Clean-Room & Exact `+0 B` Proof:** Trained ONLY FP32 multiplicative scales folded algebraically into the existing `float16` `suh`/`svh` vectors of {scope_desc}. Pure-KL (`ce=0.0`) on audited `cache/lfm25_generic_heal_1024.pt` (`SHA-256 = {unified['cleanroom_heal_sha256']}`, `0` WT2/GSM8K/passkey overlaps). Checkpoint selection used **only** held-out generic `cache/lfm25_generic_teacher_eval.pt`. Reloaded and benchmarked with **unmodified native upstream `ExLlamaV3 v1.7.6`**.",
         "",
         "## 1. Exact Byte-Equality & Native Compatibility Verification",
         "",

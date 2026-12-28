@@ -528,3 +528,36 @@ def test_upstream_exl3_fitq_showdown_integrity():
     ch11 = os.path.join(PROJ_DIR, "results", "charts", "11_upstream_exl3_fitq_head_to_head.png")
     assert os.path.isfile(ch11) and os.path.getsize(ch11) > 20_000, f"Missing or tiny chart: {ch11}"
 
+
+def test_exl3_purekl_zero_byte_integrity():
+    fp = os.path.join(PROJ_DIR, "results", "phase5_moe", "21_exl3_purekl_healed_showdown.json")
+    assert os.path.isfile(fp), f"Missing EXL3+Pure-KL showdown artifact: {fp}"
+    d = json.load(open(fp, encoding="utf-8"))
+
+    # Clean-room SHA-256 verification
+    assert d["cleanroom_heal_sha256"] == "490713cbb5ab8d47c763edb2831bb132b26c86dea5456afbbc12b6f503381d7a"
+
+    # Exact +0 B byte equality for both budgets
+    for bk in ("2p33g", "3p53g"):
+        bc = d["byte_equality_checks"][bk]
+        assert bc["delta_bytes"] == 0, f"Non-zero byte delta for {bk}: {bc['delta_bytes']}"
+        assert bc["healed_bytes"] == bc["vanilla_bytes"]
+        assert d["healed_sanity"][bk]["shortconv_isolation_max_abs_diff"] < 1e-4
+
+    # Both healed checkpoints beat vanilla EXL3 on exact 128k KLD and run native CUDA > 80 tok/s
+    by_name = {r["name"]: r for r in d["models"]}
+    for vn, hn in [
+        ("Vanilla EXL3-2.33G", "EXL3-2.33G + Pure-KL (+0 B)"),
+        ("Vanilla EXL3-3.53G", "EXL3-3.53G + Pure-KL (+0 B)"),
+    ]:
+        rv, rh = by_name[vn], by_name[hn]
+        assert np.isfinite(rh["mean_kl"]) and 0.0 < rh["mean_kl"] < rv["mean_kl"]
+        assert np.isfinite(rh["wt2_ppl"]) and rh["wt2_ppl"] > 1.0
+        assert np.isfinite(rh["hc_top1"]) and rh["hc_top1"] > 0.95
+        assert rh["b1_tok_s"] > 80.0
+        assert rh["sig_drops_vs_bf16"] == []
+
+    ch12 = os.path.join(PROJ_DIR, "results", "charts", "12_exl3_plus_purekl_zero_byte_win.png")
+    assert os.path.isfile(ch12) and os.path.getsize(ch12) > 20_000, f"Missing or tiny chart: {ch12}"
+
+

@@ -191,3 +191,20 @@ Upgrading `src/hadamard_trellis.py` with 1-byte **`4D-VQ 2.04` (`K=256`, `10.07 
 
 - **Honest verdict:** Real upstream `EXL3 v1.7.6` beats our custom HVQ checkpoints on exact `128k` FP32 KLD (`-28.7%` at `2.33 GiB`, `-45.2%` at `3.53 GiB`) and native CUDA decode speed (`108–140 tok/s` vs `6.2–6.8 tok/s` PyTorch reference) due to `mul1` 16×16 trellis kernels + `3.9×` more calibration tokens (`250×2048`) + scaled per-layer Hessians + higher spine precision. At `3.53 GiB`, our `Clean-Room ZD (+32 st)` achieves **statistical parity (`0/8` sig McNemar differences, all `p >= 0.133`)** on every downstream task vs `EXL3-3.53G` and ties `NIAH 1K/4K (67%/0%)` and `Unseen Log (6/6)`.
 - **Upstream `FITQ 2.0` (`Morrowmake/fitq v2.0.3`):** Format conformance passed (`33/33` × 2, `0` failures). Clean 2-file drop-in `lfm2_moe` plugin (`src/fitq_plugin/lfm2_moe.{json,py}`, `0` core edits) passed 100% local CPU parity (`2,302/2,302` tensors, Layer 0 `0.000e+00`, Layers 2–3 `2.384e-07`, `fitq plan` exact `2.50 GB` @ `1.97 bpw` and `3.79 GB` @ `3.23 bpw`). Live CUDA execution is blocked locally (no `nvcc`/`cl.exe`/WSL2/Docker) and on Colab (`L4`, `A100`, `G4`, `H100` all returned `HTTP 503 Service Unavailable`; `0` active sessions, `2,127.85` CUs untouched). Ready-to-run script saved at `src/20_eval_upstream_fitq.py`.
+
+---
+
+## 7. `+0 B` Pure-KL Hadamard-Channel (`suh`/`svh`) Healing on Real Upstream `EXL3 v1.7.6`
+
+![EXL3 + Pure-KL (+0 B) Zero-Byte Win](charts/12_exl3_plus_purekl_zero_byte_win.png)
+
+> **Exact `+0 B`, `+0.0 MB` VRAM, Unmodified Native `ExLlamaV3 v1.7.6` (`results/phase5_moe/21_exl3_purekl_healed_report.md`):** Trained only FP32 multiplicative scales live-folded into existing `float16` `suh`/`svh` vectors of the `2,112` routed MoE expert `LinearEXL3` modules (high-precision spine `conv`/`self_attn`/`dense_ffn`, `lm_head`, `embed_tokens`, `trellis`, `mul1`, `RMSNorm`s, and MoE routers strictly **FROZEN**). Pure-KL (`ce=0.0`) on clean-room audited `cache/lfm25_generic_heal_1024.pt` (`SHA-256 = 490713cbb5ab8d47c763edb2831bb132b26c86dea5456afbbc12b6f503381d7a`).
+
+| Model | Disk Bytes (Δ) | Exact KLD | P99 KLD | `hcTop1` | `WT2` PPL (Ret %) | 6-MC Ret % | `GSM8K` flex | 7-Task Ret % | NIAH 1K/4K | Unseen Log | Sig Drops | VRAM (MB) | `B=1` tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Vanilla `EXL3-2.33G` | `2,497,205,593` (`0`) | `0.4333` | `2.762` | `96.33%` | `36.55 (92.8%)` | `96.71%` | `45.00%` | `99.67%` | `100%/50%` | `6/6` | `1/7` | `2339` | `140.21` |
+| **`EXL3-2.33G + Pure-KL`** | **`2,497,205,593` (`+0 B`)** | **`0.3996` (`-7.8%`)** | **`2.587` (`-6.3%`)** | **`96.92%`** | **`32.68 (103.8%)`** | **`101.04%`** | `40.00%` | **`101.51%`** | **`100%/67%`** | **`6/6`** | **`0/7`** | **`2339`** | **`123.28`** |
+| Vanilla `EXL3-3.53G` | `3,793,247,817` (`0`) | `0.1258` | `0.927` | `99.69%` | `35.27 (96.2%)` | `102.95%` | `30.00%` | `99.43%` | `67%/0%` | `6/6` | `0/7` | `3491` | `108.49` |
+| **`EXL3-3.53G + Pure-KL`** | **`3,793,247,817` (`+0 B`)** | **`0.1218` (`-3.2%`)** | **`0.896` (`-3.3%`)** | **`99.69%`** | **`33.40 (101.6%)`** | `102.41%` | **`36.67%`** | **`101.45%`** | `50%/17%` | **`6/6`** | **`0/7`** | **`3491`** | **`139.06`** |
+
+- **Key proof:** Beats unmodified upstream `EXL3 v1.7.6` at **exact `+0 B` down to the last safetensors header byte** (`4,617` spine/non-expert tensors bitwise equal) on **both** equal-GB budgets simultaneously (`EXL3-2.33G`: `arc_easy +5.00 pp*, p=0.00289` vs vanilla, eliminates the `mmlu*` sig drop vs BF16, `100%/67%` NIAH; `EXL3-3.53G`: `GSM8K +6.67 pp`, `139.06 tok/s`, `0/7` sig drops vs BF16).

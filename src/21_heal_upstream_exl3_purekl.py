@@ -22,6 +22,7 @@ import math
 import os
 import re
 import shutil
+import struct
 import sys
 import time
 from typing import Any, Dict, List, Tuple
@@ -31,8 +32,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from safetensors import safe_open
-from safetensors.torch import load_file as st_load_file
-from safetensors.torch import save_file as st_save_file
 from transformers import AutoConfig, AutoModelForCausalLM
 
 from exllamav3 import Config as Exl3Config
@@ -61,7 +60,7 @@ def _free() -> None:
 
 
 class Exl3ScaleWrap(nn.Module):
-    """Wraps an Exl3HfLinear with FP16-STE multiplicative (scale_in, scale_out) for exact suh/svh folding."""
+    """Wraps an Exl3HfLinear with live-folded FP16 suh/svh updates and exact zero-perturbation STE."""
 
     def __init__(self, base: Exl3HfLinear):
         super().__init__()
@@ -69,34 +68,21 @@ class Exl3ScaleWrap(nn.Module):
         self.key = base.key
         dev = base.trellis.device
 
-        orig_suh = base.suh.detach().float()
-        orig_svh = base.svh.detach().float()
-        self.register_buffer("orig_suh", orig_suh)
-        self.register_buffer("orig_svh", orig_svh)
-        self.register_buffer("orig_suh_nz", orig_suh.abs() > 1e-6)
-        self.register_buffer("orig_svh_nz", orig_svh.abs() > 1e-6)
-        self.register_buffer("orig_suh_safe", torch.where(self.orig_suh_nz, orig_suh, torch.ones_like(orig_suh)))
-        self.register_buffer("orig_svh_safe", torch.where(self.orig_svh_nz, orig_svh, torch.ones_like(orig_svh)))
+        self.register_buffer("orig_suh", base.suh.detach().float())
+        self.register_buffer("orig_svh", base.svh.detach().float())
 
         self.scale_in = nn.Parameter(torch.ones(base.in_features, device=dev, dtype=torch.float32))
         self.scale_out = nn.Parameter(torch.ones(base.out_features, device=dev, dtype=torch.float32))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        dt = x.dtype
-        q_in = torch.where(
-            self.orig_suh_nz,
-            (self.orig_suh * self.scale_in).half().float() / self.orig_suh_safe,
-            self.scale_in,
-        )
-        d_in = self.scale_in + (q_in - self.scale_in).detach()
-        q_out = torch.where(
-            self.orig_svh_nz,
-            (self.orig_svh * self.scale_out).half().float() / self.orig_svh_safe,
-            self.scale_out,
-        )
-        d_out = self.scale_out + (q_out - self.scale_out).detach()
-        y = self.base((x.float() * d_in).to(dt))
-        return (y.float() * d_out).to(dt)
+        with torch.no_grad():
+            self.base.suh.copy_((self.orig_suh * self.scale_in).half())
+            self.base.svh.copy_((self.orig_svh * self.scale_out).half())
+        s_in_det = self.scale_in.detach()
+        s_out_det = self.scale_out.detach()
+        x_ste = x * (1.0 + (self.scale_in - s_in_det) / s_in_det).to(x.dtype)
+        y = self.base(x_ste)
+        return y * (1.0 + (self.scale_out - s_out_det) / s_out_det).to(y.dtype)
 
 
 def _load_hf_exl3_bf16(src_dir: str) -> nn.Module:
@@ -255,46 +241,56 @@ def _export_and_verify_zero_byte(
         if os.path.isfile(sp):
             shutil.copy2(sp, dp)
 
-    with safe_open(src_st, framework="pt", device="cpu") as f:
-        orig_meta = f.metadata()
-    orig_sd = st_load_file(src_st, device="cpu")
-    new_sd: Dict[str, torch.Tensor] = dict(orig_sd)
+    # Copy source model.safetensors verbatim so JSON header & untouched tensor bytes stay 100% identical (+0 B).
+    shutil.copy2(src_st, out_st)
 
     modified_keys: set[str] = set()
     all_scale_vals: List[torch.Tensor] = []
-    for key, (s_in, s_out) in best_scales.items():
-        ku = f"{key}.suh"
-        kv = f"{key}.svh"
-        assert ku in orig_sd and kv in orig_sd, f"Missing suh/svh key in safetensors: {ku} / {kv}"
-        suh_orig = orig_sd[ku]
-        svh_orig = orig_sd[kv]
-        suh_new = (suh_orig.float() * s_in.float()).half().contiguous()
-        svh_new = (svh_orig.float() * s_out.float()).half().contiguous()
-        assert torch.isfinite(suh_new).all(), f"Non-finite folded suh: {ku}"
-        assert torch.isfinite(svh_new).all(), f"Non-finite folded svh: {kv}"
-        assert suh_new.shape == suh_orig.shape and suh_new.dtype == torch.float16
-        assert svh_new.shape == svh_orig.shape and svh_new.dtype == torch.float16
-        new_sd[ku] = suh_new
-        new_sd[kv] = svh_new
-        modified_keys.add(ku)
-        modified_keys.add(kv)
-        all_scale_vals.append(s_in.detach().float().view(-1))
-        all_scale_vals.append(s_out.detach().float().view(-1))
+    with open(out_st, "r+b") as f:
+        hdr_len = struct.unpack("<Q", f.read(8))[0]
+        hdr = json.loads(f.read(hdr_len).decode("utf-8"))
+        data_base = 8 + hdr_len
+        for key, (s_in, s_out) in best_scales.items():
+            for suf, sc in ((".suh", s_in), (".svh", s_out)):
+                tk = f"{key}{suf}"
+                assert tk in hdr, f"Missing suh/svh key in safetensors header: {tk}"
+                meta = hdr[tk]
+                assert meta["dtype"] == "F16", f"Expected F16 for {tk}, got {meta['dtype']}"
+                start, end = meta["data_offsets"]
+                n_bytes = end - start
+                f.seek(data_base + start)
+                orig_bytes = f.read(n_bytes)
+                assert len(orig_bytes) == n_bytes, f"Short read for {tk}"
+                arr_orig = np.frombuffer(orig_bytes, dtype=np.float16)
+                sc_np = sc.detach().cpu().numpy().astype(np.float32).reshape(-1)
+                assert arr_orig.size == sc_np.size, f"Shape mismatch for {tk}: {arr_orig.size} vs {sc_np.size}"
+                arr_new = (arr_orig.astype(np.float32) * sc_np).astype(np.float16)
+                assert np.isfinite(arr_new).all(), f"Non-finite folded tensor: {tk}"
+                new_bytes = arr_new.tobytes()
+                assert len(new_bytes) == n_bytes, f"Byte length mismatch for {tk}: {len(new_bytes)} vs {n_bytes}"
+                f.seek(data_base + start)
+                f.write(new_bytes)
+                modified_keys.add(tk)
+            all_scale_vals.append(s_in.detach().float().view(-1))
+            all_scale_vals.append(s_out.detach().float().view(-1))
 
-    st_save_file(new_sd, out_st, metadata=orig_meta)
     out_bytes = os.path.getsize(out_st)
     assert out_bytes == src_bytes, f"BYTE-EQUALITY FAILED: src={src_bytes} vs out={out_bytes} (delta={out_bytes - src_bytes:+d} B)"
 
-    # Re-open saved safetensors and confirm every non-suh/svh tensor is bitwise identical
-    reloaded = st_load_file(out_st, device="cpu")
-    assert set(reloaded.keys()) == set(orig_sd.keys()), "Key set mismatch after reload!"
+    # Re-open both files via safe_open and verify every untouched tensor is bitwise equal
     untouched = 0
-    for k in orig_sd.keys():
-        if k in modified_keys:
-            assert reloaded[k].shape == orig_sd[k].shape and reloaded[k].dtype == orig_sd[k].dtype
-        else:
-            assert torch.equal(reloaded[k], orig_sd[k]), f"Untouched tensor mutated: {k}"
-            untouched += 1
+    with safe_open(src_st, framework="pt", device="cpu") as f_src, safe_open(out_st, framework="pt", device="cpu") as f_out:
+        src_keys = set(f_src.keys())
+        out_keys = set(f_out.keys())
+        assert src_keys == out_keys, "Key set mismatch after reload!"
+        for k in src_keys:
+            t_src = f_src.get_tensor(k)
+            t_out = f_out.get_tensor(k)
+            if k in modified_keys:
+                assert t_out.shape == t_src.shape and t_out.dtype == torch.float16 and torch.isfinite(t_out).all()
+            else:
+                assert torch.equal(t_out, t_src), f"Untouched tensor mutated: {k}"
+                untouched += 1
 
     flat_s = torch.cat(all_scale_vals, dim=0).numpy()
     stats = {
@@ -309,7 +305,6 @@ def _export_and_verify_zero_byte(
         "scale_p99": round(float(np.percentile(flat_s, 99)), 5),
         "scale_max": round(float(np.max(flat_s)), 5),
     }
-    del orig_sd, new_sd, reloaded
     gc.collect()
     return stats
 
@@ -321,23 +316,24 @@ def main() -> None:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--log-json", default=os.path.join(PROJ_DIR, "results", "phase5_moe", "21_exl3_purekl_heal_logs.json"))
     ap.add_argument("--cache-dir", default=os.path.join(PROJ_DIR, "cache"))
-    ap.add_argument("--steps", type=int, default=64)
-    ap.add_argument("--warmup", type=int, default=6)
-    ap.add_argument("--lr", type=float, default=2.0e-3)
+    ap.add_argument("--steps", type=int, default=32)
+    ap.add_argument("--warmup", type=int, default=4)
+    ap.add_argument("--lr", type=float, default=8.0e-4)
     ap.add_argument("--mbs", type=int, default=4)
-    ap.add_argument("--acc", type=int, default=2)
-    ap.add_argument("--anchor-lambda", type=float, default=1.0e-3)
+    ap.add_argument("--acc", type=int, default=4)
+    ap.add_argument("--anchor-wd", type=float, default=5.0)
     ap.add_argument("--clamp-lo", type=float, default=0.75)
     ap.add_argument("--clamp-hi", type=float, default=1.35)
-    ap.add_argument("--eval-every", type=int, default=16)
+    ap.add_argument("--eval-every", type=int, default=8)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--experts-only", action="store_true")
     args = ap.parse_args()
 
     set_seed(args.seed)
     t_start = time.time()
     print(f"=== EXL3 +0 B Pure-KL Heal: {args.tag} ===", flush=True)
     print(f"  src={args.src_dir} -> out={args.out_dir}", flush=True)
-    print(f"  steps={args.steps} warmup={args.warmup} lr={args.lr} mbs={args.mbs} acc={args.acc} anchor={args.anchor_lambda} clamp=[{args.clamp_lo},{args.clamp_hi}] eval_every={args.eval_every}", flush=True)
+    print(f"  steps={args.steps} warmup={args.warmup} lr={args.lr} mbs={args.mbs} acc={args.acc} anchor_wd={args.anchor_wd} clamp=[{args.clamp_lo},{args.clamp_hi}] eval_every={args.eval_every} experts_only={args.experts_only}", flush=True)
 
     # 1. Clean-Room SHA-256 Gate
     heal_ids = torch.load(os.path.join(args.cache_dir, "lfm25_generic_heal_1024.pt"), weights_only=False)
@@ -362,23 +358,34 @@ def main() -> None:
     wraps: List[Exl3ScaleWrap] = []
     params: List[nn.Parameter] = []
     for name, mod in list(m_hf.named_modules()):
-        if isinstance(mod, Exl3HfLinear) and name != "lm_head":
-            parent_name, _, child = name.rpartition(".")
-            parent = m_hf.get_submodule(parent_name) if parent_name else m_hf
-            w = Exl3ScaleWrap(mod)
-            setattr(parent, child, w)
-            wraps.append(w)
-            params.extend([w.scale_in, w.scale_out])
+        if not isinstance(mod, Exl3HfLinear):
+            continue
+        if args.experts_only:
+            if ".experts." not in name:
+                continue
+        elif name == "lm_head":
+            continue
+        parent_name, _, child = name.rpartition(".")
+        parent = m_hf.get_submodule(parent_name) if parent_name else m_hf
+        w = Exl3ScaleWrap(mod)
+        setattr(parent, child, w)
+        wraps.append(w)
+        params.extend([w.scale_in, w.scale_out])
 
-    assert len(wraps) == 2178, f"Expected 2178 wrapped transformer linears, got {len(wraps)}"
+    expected_wraps = 2112 if args.experts_only else 2178
+    assert len(wraps) == expected_wraps, f"Expected {expected_wraps} wrapped linears, got {len(wraps)}"
+    n_wraps = len(wraps)
     forbidden_substrings = ("norm", "gate", "expert_bias", "conv.conv", "embed_tokens", "lm_head")
+    if args.experts_only:
+        forbidden_substrings = forbidden_substrings + ("conv", "self_attn", "layers.0.", "layers.1.")
     bad_train = [
         n for n, p in m_hf.named_parameters()
         if p.requires_grad and any(s in n.lower() for s in forbidden_substrings)
     ]
     assert not bad_train, f"Forbidden trainable parameters detected: {bad_train[:10]}"
     n_train = sum(p.numel() for p in params)
-    print(f"[Trainable] {len(wraps)} wrapped linears ({len(params)} FP32 vectors, {n_train:,} params); lm_head/norms/conv/routers/embed FROZEN", flush=True)
+    frozen_desc = "spine/conv/attn/dense/lm_head/norms/routers/embed FROZEN" if args.experts_only else "lm_head/norms/conv/routers/embed FROZEN"
+    print(f"[Trainable] {len(wraps)} wrapped linears ({len(params)} FP32 vectors, {n_train:,} params); {frozen_desc}", flush=True)
 
     # 4. Step-0 held-out generic Val KL
     val_kl_0 = _eval_generic_val_kl_hf(m_hf, tev)
@@ -433,36 +440,35 @@ def main() -> None:
             (l_kl / args.acc).backward()
             skl += float(l_kl.item()) / args.acc
 
-        # Exact L2 anchor toward 1.0 over all trainable scale parameters once per step
-        anchor_val = 0.0
-        if args.anchor_lambda > 0.0:
-            anc_sum = sum(((p - 1.0) ** 2).sum() for p in params)
-            l_anc = args.anchor_lambda * (anc_sum / float(n_train))
-            l_anc.backward()
-            anchor_val = float(l_anc.item())
-
         gn = float(torch.nn.utils.clip_grad_norm_(params, 1.0).item())
         if not math.isfinite(gn):
             raise RuntimeError(f"Non-finite grad norm at step {step}: {gn}")
         if step == 1:
             assert gn > 0.0, "Zero gradient norm at step 1!"
         opt.step()
+        # Parameter-count-independent decoupled AdamW anchor decay toward 1.0
+        if args.anchor_wd > 0.0:
+            with torch.no_grad():
+                alpha = min(cur_lr * args.anchor_wd, 0.25)
+                for p in params:
+                    p.add_(1.0 - p, alpha=alpha)
         with torch.no_grad():
             for p in params:
                 p.clamp_(args.clamp_lo, args.clamp_hi)
+            rms_dev = math.sqrt(sum(float(((p - 1.0) ** 2).sum().item()) for p in params) / float(n_train))
 
         peak_vram_mb = max(peak_vram_mb, torch.cuda.max_memory_allocated() / (1024**2))
         if step in (1, 2, 4) or step % 4 == 0 or step == args.steps:
             train_curve.append({
                 "step": step,
                 "train_kl": round(skl, 5),
-                "anchor": round(anchor_val, 7),
+                "rms_dev": round(rms_dev, 5),
                 "gn": round(gn, 4),
                 "lr": round(cur_lr, 7),
                 "elapsed_sec": round(time.time() - t_train, 1),
             })
             print(
-                f"  [{args.tag}] step {step:2d}/{args.steps} | kl={skl:.5f} anc={anchor_val:.2e} gn={gn:.4f} lr={cur_lr:.2e} ({time.time() - t_train:.1f}s)",
+                f"  [{args.tag}] step {step:2d}/{args.steps} | kl={skl:.5f} rms_dev={rms_dev:.5f} gn={gn:.4f} lr={cur_lr:.2e} ({time.time() - t_train:.1f}s)",
                 flush=True,
             )
 
@@ -524,7 +530,7 @@ def main() -> None:
             "lr": args.lr,
             "mbs": args.mbs,
             "acc": args.acc,
-            "anchor_lambda": args.anchor_lambda,
+            "anchor_wd": args.anchor_wd,
             "clamp_lo": args.clamp_lo,
             "clamp_hi": args.clamp_hi,
             "eval_every": args.eval_every,
@@ -535,6 +541,8 @@ def main() -> None:
             "shortconv_kernels_frozen": True,
             "trellis_frozen": True,
             "embed_tokens_frozen": True,
+            "experts_only": bool(args.experts_only),
+            "wrapped_linears": int(n_wraps),
             "trainable_params": int(n_train),
         },
         "hf_val_kl_0": round(val_kl_0, 5),
