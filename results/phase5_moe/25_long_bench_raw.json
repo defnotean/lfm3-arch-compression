@@ -88,5 +88,235 @@
       }
     },
     "total_elapsed_sec": 14771.6
+  },
+  "exl3_2p33g_healed": {
+    "tag": "exl3_2p33g_healed",
+    "mode": "exl3",
+    "scores": {
+      "arc_easy": 0.42803,
+      "arc_challenge_norm": 0.25853,
+      "piqa_norm": 0.59358,
+      "winogrande": 0.4925,
+      "hellaswag_norm": 0.43,
+      "mmlu": 0.27836,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.44
+    },
+    "timings_sec": {
+      "arc_easy": 207.6,
+      "arc_challenge_norm": 90.1,
+      "piqa_norm": 74.8,
+      "winogrande": 41.5,
+      "hellaswag_norm": 92.0,
+      "mmlu": 233.4,
+      "gsm8k": 418.1,
+      "long_context": 19.5
+    },
+    "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-2p33g-healed",
+    "safetensors_bytes": 2497205593,
+    "bpw_layer": 1.9837,
+    "bpw_head": 6.0079,
+    "fresh_vram_mb": 2362.7,
+    "long_context": {
+      "niah_single_2k": 1.0,
+      "niah_single_4k": 1.0,
+      "niah_4key_2k": 0.6667,
+      "niah_4key_4k": 0.0,
+      "unseen_log_2k": {
+        "hits": 12,
+        "trials": 12,
+        "acc": 1.0
+      },
+      "unseen_log_4k": {
+        "hits": 0,
+        "trials": 12,
+        "acc": 0.0
+      }
+    },
+    "total_elapsed_sec": 1186.1
+  },
+  "exl3_1p90g_pro_healed": {
+    "tag": "exl3_1p90g_pro_healed",
+    "mode": "exl3",
+    "scores": {
+      "arc_easy": 0.40362,
+      "arc_challenge_norm": 0.24829,
+      "piqa_norm": 0.58379,
+      "winogrande": 0.51381,
+      "hellaswag_norm": 0.434,
+      "mmlu": 0.27368,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.316
+    },
+    "timings_sec": {
+      "arc_easy": 706.2,
+      "arc_challenge_norm": 363.0,
+      "piqa_norm": 279.1,
+      "winogrande": 186.4,
+      "hellaswag_norm": 314.4,
+      "mmlu": 678.8,
+      "gsm8k": 1247.5,
+      "long_context": 67.9
+    },
+    "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-1p90g-pro-healed",
+    "safetensors_bytes": 2027342384,
+    "bpw_layer": 1.6854,
+    "bpw_head": 5.0079,
+    "fresh_vram_mb": 1900.8,
+    "long_context": {
+      "niah_single_2k": 1.0,
+      "niah_single_4k": 0.5,
+      "niah_4key_2k": 0.3333,
+      "niah_4key_4k": 0.0,
+      "unseen_log_2k": {
+        "hits": 7,
+        "trials": 12,
+        "acc": 0.5833
+      },
+      "unseen_log_4k": {
+        "hits": 1,
+        "trials": 12,
+        "acc": 0.0833
+      }
+    },
+    "total_elapsed_sec": 3848.4
+  },
+  "exl3_1p98g_attnmid_healed": {
+    "tag": "exl3_1p98g_attnmid_healed",
+    "mode": "exl3",
+    "scores": {
+      "arc_easy": 0.40152,
+      "arc_challenge_norm": 0.24061,
+      "piqa_norm": 0.59576,
+      "winogrande": 0.49566,
+      "hellaswag_norm": 0.443,
+      "mmlu": 0.28363,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.364
+    },
+    "timings_sec": {
+      "arc_easy": 156.7,
+      "arc_challenge_norm": 87.9,
+      "piqa_norm": 73.0,
+      "winogrande": 42.8,
+      "hellaswag_norm": 89.1,
+      "mmlu": 233.9,
+      "gsm8k": 476.5,
+      "long_context": 26.9
+    },
+    "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-1p98g-attnmid-healed",
+    "safetensors_bytes": 2125745312,
+    "bpw_layer": 1.7813,
+    "bpw_head": 5.0079,
+    "fresh_vram_mb": 2075.0,
+    "long_context": {
+      "niah_single_2k": 0.0,
+      "niah_single_4k": 0.0,
+      "niah_4key_2k": 0.0,
+      "niah_4key_4k": 0.0,
+      "unseen_log_2k": {
+        "hits": 0,
+        "trials": 12,
+        "acc": 0.0
+      },
+      "unseen_log_4k": {
+        "hits": 0,
+        "trials": 12,
+        "acc": 0.0
+      }
+    },
+    "total_elapsed_sec": 1189.9
+  },
+  "exl3_3p53g_healed": {
+    "tag": "exl3_3p53g_healed",
+    "mode": "exl3",
+    "scores": {
+      "arc_easy": 0.41582,
+      "arc_challenge_norm": 0.24317,
+      "piqa_norm": 0.59902,
+      "winogrande": 0.52565,
+      "hellaswag_norm": 0.453,
+      "mmlu": 0.34795,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.336
+    },
+    "timings_sec": {
+      "arc_easy": 160.0,
+      "arc_challenge_norm": 90.8,
+      "piqa_norm": 75.5,
+      "winogrande": 41.7,
+      "hellaswag_norm": 92.7,
+      "mmlu": 235.3,
+      "gsm8k": 446.5,
+      "long_context": 20.2
+    },
+    "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-3p53g-healed",
+    "safetensors_bytes": 3793247817,
+    "bpw_layer": 3.2473,
+    "bpw_head": 6.0079,
+    "fresh_vram_mb": 3514.7,
+    "long_context": {
+      "niah_single_2k": 0.5,
+      "niah_single_4k": 0.8333,
+      "niah_4key_2k": 0.1667,
+      "niah_4key_4k": 0.0,
+      "unseen_log_2k": {
+        "hits": 12,
+        "trials": 12,
+        "acc": 1.0
+      },
+      "unseen_log_4k": {
+        "hits": 8,
+        "trials": 12,
+        "acc": 0.6667
+      }
+    },
+    "total_elapsed_sec": 1170.0
+  },
+  "exl3_2p33g_ultra_healed": {
+    "tag": "exl3_2p33g_ultra_healed",
+    "mode": "exl3",
+    "scores": {
+      "arc_easy": 0.41582,
+      "arc_challenge_norm": 0.24659,
+      "piqa_norm": 0.59739,
+      "winogrande": 0.52802,
+      "hellaswag_norm": 0.433,
+      "mmlu": 0.26023,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.38
+    },
+    "timings_sec": {
+      "arc_easy": 236.5,
+      "arc_challenge_norm": 91.5,
+      "piqa_norm": 72.4,
+      "winogrande": 41.3,
+      "hellaswag_norm": 88.5,
+      "mmlu": 231.4,
+      "gsm8k": 437.6,
+      "long_context": 27.1
+    },
+    "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-2p33g-ultra-healed",
+    "safetensors_bytes": 2500088326,
+    "bpw_layer": 2.1463,
+    "bpw_head": 5.0079,
+    "fresh_vram_mb": 2459.0,
+    "long_context": {
+      "niah_single_2k": 0.6667,
+      "niah_single_4k": 0.8333,
+      "niah_4key_2k": 0.6667,
+      "niah_4key_4k": 0.6667,
+      "unseen_log_2k": {
+        "hits": 3,
+        "trials": 12,
+        "acc": 0.25
+      },
+      "unseen_log_4k": {
+        "hits": 3,
+        "trials": 12,
+        "acc": 0.25
+      }
+    },
+    "total_elapsed_sec": 1234.1
   }
 }

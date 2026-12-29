@@ -283,3 +283,23 @@ Upgrading `src/hadamard_trellis.py` with 1-byte **`4D-VQ 2.04` (`K=256`, `10.07 
 | `gsm8k_flexible` (0-shot) | `250` | `34.00%` | **`47.60%`** | `+13.60` | `140.0%` | `0.000509*` |
 
 - **Honest verdict:** The large test proved `EXL3-1.90G-Ultra` (`1.898 GiB`, `132.9 tok/s`) retains **`100%–101.5%`** on `5,386` full science/commonsense items and **`96.16%` weighted accuracy** across all `9,613` items — while exposing two real `1.5 bpw` limits that small `n` hid: encyclopedic trivia **`MMLU` (`-8.54 pp*`)** and `2K/4K` needle retrieval (`33%/33%` vs `83%/83%` 1-key; `17%` vs `75%` unseen log `2K`). (`GSM8K +13.60 pp*` carries a `max_gen_toks=256` `<think>`-truncation caveat.)
+
+---
+
+## 12. Full `9,613`-Item Paired `99%` Pareto Frontier (`1.89 → 3.53 GiB`)
+
+![99% Frontier Chart](charts/17_long_bench_99pct_frontier.png)
+
+> **Full report:** [`results/phase5_moe/26_long_bench_99pct_frontier_report.md`](phase5_moe/26_long_bench_99pct_frontier_report.md) — every model evaluated against cached Original BF16 outcomes (`4,114 / 9,613 = 42.80%`, `15.773 GiB`, `seed=42`).
+
+| Model | Size (GiB) | Ratio | `bpw_l` | `B=1` tok/s | WT2 KLD | Cos | Correct | Weighted Ret % | Δ Qs | MMLU (`n=1,710`) | Sig W/D |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Original BF16** | `15.773` | `1.00×` | `16.00` | — | `0.000` | `1.000` | **`4,114`** | **`100.00%`** | `0` | `34.44%` | — |
+| `1.90G-Pro` (REAP) | `1.888` | `8.35×` | `1.685` | `45.6` | `0.502` | `0.9309` | `3,955` | `96.14%` | `-159` | `27.37%` | `0/1` |
+| `1.90G-Ultra` (End-2.0) | `1.898` | `8.31×` | `1.695` | `132.9` | `0.500` | `0.9305` | `3,956` | `96.16%` | `-158` | `25.91%` | `1/1` |
+| `1.98G-AttnMid` (Attn-2.0) | `1.980` | `7.97×` | `1.781` | `136.8` | `0.464` | `0.9699` | `3,978` | `96.69%` | `-136` | **`28.36%`** | `0/2` |
+| `2.33G` (old, `-eb 8 -hb 6`) | `2.326` | `6.78×` | `1.984` | `123.3` | `0.400` | `0.9650` | `4,051` | **`98.47%`** | `-63` | `27.84%` | `2/2` |
+| `2.33G-Ultra` (Zero-1.5, `-eb 4 -hb 5`) | `2.328` | `6.77×` | `2.146` | `122.9` | `0.342` | `0.9717` | `4,017` | `97.64%` | `-97` | `26.02%` | `1/1` |
+| **`3.53G` (`>= 99%` Winner)** | **`3.533`** | **`4.46×`** | **`3.247`** | **`139.1`** | **`0.122`** | **`0.9884`** | **`4,172`** | **`101.41%`** | **`+58`** | **`34.80%`** | **`1/0`** |
+
+- **Verdict:** **`EXL3-3.53G + Pure-KL` (`4.46×` smaller, `139.1 tok/s`)** clears `99%` decisively at **`101.41%`** (`+58` more questions right than BF16, `MMLU = 34.80%` vs `34.44%`, `Unseen Log 2K/4K = 100%/66.7%`, `0` sig drops). **`2.33G` (`6.78×`)** hits **`98.47%`** (`100%/100%` NIAH Single 2K/4K, `12/12` Unseen Log 2K). Both `1.98G-AttnMid` (`28.36%` MMLU, `cos=0.9699`) and `2.33G-Ultra` (`0.342` WT2 KLD, `66.7%` 4K 4-Key NIAH) proved the two levers governing rare trivia: **middle `full_attention` MoE bitrates** and **high-precision `embed_tokens`/`lm_head` (`-eb 8 -hb 6`)**.

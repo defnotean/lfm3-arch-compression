@@ -674,3 +674,30 @@ def test_long_benchmark_integrity():
     assert os.path.isfile(ch16) and os.path.getsize(ch16) > 20_000, f"Missing or tiny chart: {ch16}"
 
 
+def test_99pct_frontier_integrity():
+    fp = os.path.join(PROJ_DIR, "results", "phase5_moe", "26_long_bench_99pct_frontier_summary.json")
+    assert os.path.isfile(fp), f"Missing 99% frontier summary: {fp}"
+    d = json.load(open(fp, encoding="utf-8"))
+
+    assert d["total_paired_items"] == 9613
+    assert d["bf16_correct"] == 4114
+    assert len(d["models"]) == 6
+    assert d["smallest_99pct_tag"] == "exl3_3p53g_healed"
+
+    by_tag = {m["tag"]: m for m in d["models"]}
+    for tag, m in by_tag.items():
+        assert m["total_paired_n"] == 9613, f"{tag} paired n != 9613"
+        assert 90.0 <= m["weighted_ret_pct"] <= 105.0
+        for task_pt in m["paired"].values():
+            assert np.isfinite(task_pt["mcnemar_p"]) and 0.0 <= task_pt["mcnemar_p"] <= 1.0
+
+    assert by_tag["exl3_3p53g_healed"]["weighted_ret_pct"] >= 99.0
+    assert by_tag["exl3_2p33g_healed"]["weighted_ret_pct"] >= 98.0
+    assert by_tag["exl3_1p98g_attnmid_healed"]["logit_cosine"] >= 0.96
+    assert by_tag["exl3_2p33g_ultra_healed"]["wt2_kl"] < by_tag["exl3_2p33g_healed"]["wt2_kl"]
+
+    ch17 = os.path.join(PROJ_DIR, "results", "charts", "17_long_bench_99pct_frontier.png")
+    assert os.path.isfile(ch17) and os.path.getsize(ch17) > 20_000, f"Missing or tiny chart: {ch17}"
+
+
+

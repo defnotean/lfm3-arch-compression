@@ -1,0 +1,70 @@
+{
+  "exl3_1p98g_attnmid_healed": {
+    "source": "upstream_exllamav3_v1.7.6",
+    "export": {
+      "save_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-1p98g-attnmid-healed",
+      "safetensors_bytes": 2125745312,
+      "safetensors_gb": 2.1257,
+      "safetensors_gib": 1.9798,
+      "safetensors_mb": 2027.27
+    },
+    "bpw_layer": 1.7813,
+    "bpw_head": 5.0079,
+    "fresh_load_vram_mb": 2051.0,
+    "sanity": {
+      "shortconv_isolation_max_abs_diff": 0.0,
+      "logit_cosine_vs_bf16_64tok": 0.96994,
+      "sample_math_gen": "Okay, let's see. I need to solve the equation 3x + 7 = 28. Alright, so first step is to isolate x. I think I should subtract 7 from both sides to get rid of that constant term. So, 3x + 7 - 7 equals"
+    },
+    "speed": {
+      "weights_vram_mb": 2069.3,
+      "b1_decode_tok_s": 136.84,
+      "b1_prefill_2048_tok_s": 22853.4
+    },
+    "wt2_test": {
+      "base": {
+        "label": "exl3_1p98g_attnmid_healed",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.531306,
+        "ppl": 34.1686,
+        "ppl_ratio_vs_bf16": 1.007,
+        "ppl_retention_pct": 99.31,
+        "mean_kl": 0.46445,
+        "median_kl": 0.28159,
+        "p95_kl": 1.51836,
+        "p99_kl": 2.96406,
+        "top1_agree": 0.6907,
+        "hiconf_top1_agree": 0.9577
+      }
+    },
+    "live_suite": {
+      "generations": {
+        "math": {
+          "answer": "To solve the equation $ 3x + 7 = 28 $, we begin by isolating the variable $ x $. \n\n1. Subtract 7 from both sides of the equation to eliminate the constant term:\n   $$\n   3x + 7 - 7 = 28 - 7 \\implies 3x = 21\n   $$\n\n2. Divide both sides of the equation by 3 to solve for $ x $:\n   $$",
+          "had_think": true
+        },
+        "code": {
+          "answer": "Okay, I need to write a Python function called is_palindrome that checks if a string is a palindrome, ignoring spaces and case. Let's think about how to approach this.\n\nFirst, what's a palindrome? It's a string that reads the same forwards and backwards. So, the function should compare the string after removing spaces and converting to lowercase. \n\nSo the steps would be: \n\n1. Remove all spaces from the input string. How do I do that? Maybe using the replace method, like s.replace(\" \", \"\"). Or maybe using a generator expression to filter out spaces. \n\n2. Convert the string to lowercase. The lower() method can handle that. \n\n3. Then check if the processed string is equal to its reverse. \n\nHow to reverse the string? The easiest way is to slice it with [::-1], which reverses the string. So, processed_str == processed_str[::-1].\n\nPutting it all together, the function would be:\n\ndef is_palindrome(s):\n    processed = s.replace(\" \", \"\").lower()\n    return processed == processed[::-1]\n\nWait, but what about other whitespace characters? The problem says ignoring spaces, so maybe other whitespace like tabs or newlines? The question says \"ignoring spaces\", so perhaps only spaces",
+          "had_think": true
+        },
+        "qa": {
+          "answer": "Ice is less dense than liquid water because its solid crystal structure occupies more space, giving it a lower buoyant force. This lower density allows ice to remain on the surface of water, floating rather than sinking.",
+          "had_think": true
+        }
+      },
+      "niah_2k": {
+        "single_2048": 0.0,
+        "multikey_4_2048": 0.0
+      },
+      "unseen_incident_log_2k": {
+        "hits": 0,
+        "trials": 6,
+        "acc": 0.0
+      }
+    },
+    "lmeval": {},
+    "paired_mcnemar": {},
+    "elapsed_sec": 334.4
+  }
+}
