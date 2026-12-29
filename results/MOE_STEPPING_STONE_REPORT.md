@@ -263,3 +263,23 @@ Upgrading `src/hadamard_trellis.py` with 1-byte **`4D-VQ 2.04` (`K=256`, `10.07 
 | `EXL3-3.53G + Pure-KL` (Ref) | `3.5327` | `3.247` | `0.1218` | `99.69%` | `33.40 (101.6%)` | `102.41%` | `101.45%` | `36.7%` | `50% / 17%` | `6/6` | `0/7` | `139.1` |
 
 - **Takeaway:** **Uniform-per-layer** MoE bitrates (`L02, L03, L22, L23 @ 2.0 bpw`, remaining 18 layers `@ 1.5 bpw`) + full spine (`-hb 5`, all `36` `ShortConv@3`, `attn@4`, `dense@3`) + gauge-preserving 96-step Pure-KL v3 hit **`98.93%` 7-task retention**, **`98.02%` 6-MC retention**, **`98.78%` WT2 PPL retention**, **`40.0%` GSM8K** (above BF16 `38.3%`), **`0/7` sig drops**, AND restored **`132.9 tok/s`** fused Blackwell speed (**`2.9×` faster** than `1.90G-Pro`!).
+
+---
+
+## 11. Full `9,613`-Item Paired Long Benchmark: Original BF16 vs `EXL3-1.90G-Ultra + Pure-KL v3` (`8.31×` Smaller)
+
+![Full 9,613-Item Long Benchmark](charts/16_long_benchmark_bf16_vs_1p90g_ultra.png)
+
+> **Full report:** [`results/phase5_moe/25_long_benchmark_report.md`](phase5_moe/25_long_benchmark_report.md) — **weighted accuracy across all `9,613` paired items:** BF16 **`42.80%`** vs Ultra **`41.15%`** (**`96.16%` retained**; unweighted 6-MC = **`94.36%`**, 7-Task = **`100.88%`**).
+
+| Task | Paired N | Original BF16 | `EXL3-1.90G-Ultra` (`8.31×`) | Delta (pp) | Ret % | McNemar `p` |
+|---|---:|---:|---:|---:|---:|---:|
+| `arc_easy` (FULL) | `2,376` | `39.06%` | **`39.65%`** | `+0.59` | **`101.5%`** | `0.516` |
+| `arc_challenge_norm` (FULL) | `1,172` | `25.00%` | **`25.00%`** | `+0.00` | **`100.0%`** | `1.00` |
+| `piqa_norm` (FULL) | `1,838` | `59.14%` | **`59.30%`** | `+0.16` | **`100.3%`** | `0.911` |
+| `winogrande` (FULL) | `1,267` | `54.22%` | `50.91%` | `-3.31` | `93.9%` | `0.0521` |
+| `hellaswag_norm` | `1,000` | `44.50%` | `42.40%` | `-2.10` | `95.3%` | `0.0732` |
+| **`mmlu`** | `1,710` | **`34.44%`** | **`25.91%`** | **`-8.54`** | **`75.2%`** | **`9.54e-10*`** |
+| `gsm8k_flexible` (0-shot) | `250` | `34.00%` | **`47.60%`** | `+13.60` | `140.0%` | `0.000509*` |
+
+- **Honest verdict:** The large test proved `EXL3-1.90G-Ultra` (`1.898 GiB`, `132.9 tok/s`) retains **`100%–101.5%`** on `5,386` full science/commonsense items and **`96.16%` weighted accuracy** across all `9,613` items — while exposing two real `1.5 bpw` limits that small `n` hid: encyclopedic trivia **`MMLU` (`-8.54 pp*`)** and `2K/4K` needle retrieval (`33%/33%` vs `83%/83%` 1-key; `17%` vs `75%` unseen log `2K`). (`GSM8K +13.60 pp*` carries a `max_gen_toks=256` `<think>`-truncation caveat.)

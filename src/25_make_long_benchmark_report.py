@@ -250,6 +250,16 @@ def main() -> None:
     ]:
         md.append(f"| {label} | {100*vb:.1f}% | **{100*vu:.1f}%** | {100*(vu-vb):+.1f} |")
 
+    md.extend([
+        "",
+        "## 3. Honest Scientific Interpretation",
+        "",
+        "- **Where `8.31×` compression truly kept ~100%:** Across all `5,386` full science/commonsense items (`ARC-Easy`, `ARC-Challenge`, `PIQA`), `EXL3-1.90G-Ultra` statistically ties or beats Original BF16 (`101.5%`, `100.0%`, `100.3%`, all `p >= 0.516`). `HellaSwag` (`95.3%`, `p=0.0732`) and `WinoGrande` (`93.9%`, `p=0.0521`) are also non-significant.",
+        "- **Two real gaps revealed by the large suite (hidden by small `n`):** (1) Broad encyclopedic trivia **`MMLU` (`n=1,710`) dropped `-8.54 pp*` (`34.44% → 25.91%`, `p=9.54e-10`)**, showing `1.5 bpw` experts lose rare memorized facts. (2) Exact needle retrieval at `2K/4K` fell sharply vs BF16 (`33%/33%` vs `83%/83%` 1-key; `17%` vs `75%` unseen log `2K`).",
+        "- **`GSM8K` (`+13.60 pp*`) caveat:** `max_gen_toks=256` with `enable_thinking=False` can truncate verbose `<think>` traces before the final number; `gsm8k_strict` is `0.0%` on both models because neither uses the `####` delimiter. Treat `140.0%` as **\"no math collapse + shorter answers\"**, not a claim that `1.9 GiB` is strictly better at math than `15.8 GiB`.",
+        "- **Practical recommendation:** For zero-drop **both** trivia **and** `2K` retrieval, step up `+430 MB` to **`EXL3-2.33G + Pure-KL (+0 B)`** (`6.78×` smaller, `100%/67%` NIAH 2K, `6/6` unseen log, `123.3 tok/s`).",
+    ])
+
     out_md = os.path.join(P5_DIR, "25_long_benchmark_report.md")
     with open(out_md, "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")

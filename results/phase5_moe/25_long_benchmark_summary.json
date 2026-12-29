@@ -1,0 +1,176 @@
+{
+  "total_paired_items": 9613,
+  "weighted_bf16_acc": 0.42796,
+  "weighted_ultra_acc": 0.41153,
+  "weighted_ret_pct": 96.16,
+  "mc6_ret_pct": 94.36,
+  "all7_ret_pct": 100.88,
+  "sig_drops_vs_bf16": [
+    "mmlu"
+  ],
+  "sig_wins_vs_bf16": [
+    "gsm8k_flexible"
+  ],
+  "paired": {
+    "arc_easy": {
+      "n": 2376,
+      "base_acc": 0.39057,
+      "comp_acc": 0.39646,
+      "delta": 0.00589,
+      "ci95_lo": -0.01052,
+      "ci95_hi": 0.02315,
+      "both_ok": 735,
+      "both_fail": 1241,
+      "regressions_b": 193,
+      "improvements_c": 207,
+      "mcnemar_p": 0.51574305699203
+    },
+    "arc_challenge_norm": {
+      "n": 1172,
+      "base_acc": 0.25,
+      "comp_acc": 0.25,
+      "delta": 0.0,
+      "ci95_lo": -0.02048,
+      "ci95_hi": 0.01962,
+      "both_ok": 217,
+      "both_fail": 803,
+      "regressions_b": 76,
+      "improvements_c": 76,
+      "mcnemar_p": 1.0
+    },
+    "piqa_norm": {
+      "n": 1838,
+      "base_acc": 0.5914,
+      "comp_acc": 0.59304,
+      "delta": 0.00163,
+      "ci95_lo": -0.01687,
+      "ci95_hi": 0.02123,
+      "both_ok": 930,
+      "both_fail": 591,
+      "regressions_b": 157,
+      "improvements_c": 160,
+      "mcnemar_p": 0.9105840343180652
+    },
+    "winogrande": {
+      "n": 1267,
+      "base_acc": 0.54223,
+      "comp_acc": 0.50908,
+      "delta": -0.03315,
+      "ci95_lo": -0.0663,
+      "ci95_hi": 0.00079,
+      "both_ok": 443,
+      "both_fail": 378,
+      "regressions_b": 244,
+      "improvements_c": 202,
+      "mcnemar_p": 0.05208712297719282
+    },
+    "hellaswag_norm": {
+      "n": 1000,
+      "base_acc": 0.445,
+      "comp_acc": 0.424,
+      "delta": -0.021,
+      "ci95_lo": -0.044,
+      "ci95_hi": 0.001,
+      "both_ok": 372,
+      "both_fail": 503,
+      "regressions_b": 73,
+      "improvements_c": 52,
+      "mcnemar_p": 0.0732143200854524
+    },
+    "mmlu": {
+      "n": 1710,
+      "base_acc": 0.34444,
+      "comp_acc": 0.25906,
+      "delta": -0.08538,
+      "ci95_lo": -0.11228,
+      "ci95_hi": -0.05789,
+      "both_ok": 232,
+      "both_fail": 910,
+      "regressions_b": 357,
+      "improvements_c": 211,
+      "mcnemar_p": 9.535620379777646e-10
+    },
+    "gsm8k_flexible": {
+      "n": 250,
+      "base_acc": 0.34,
+      "comp_acc": 0.476,
+      "delta": 0.136,
+      "ci95_lo": 0.06,
+      "ci95_hi": 0.208,
+      "both_ok": 56,
+      "both_fail": 102,
+      "regressions_b": 29,
+      "improvements_c": 63,
+      "mcnemar_p": 0.000509090224349734
+    },
+    "gsm8k_strict": {
+      "n": 250,
+      "base_acc": 0.0,
+      "comp_acc": 0.0,
+      "delta": 0.0,
+      "ci95_lo": 0.0,
+      "ci95_hi": 0.0,
+      "both_ok": 0,
+      "both_fail": 250,
+      "regressions_b": 0,
+      "improvements_c": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "long_context": {
+    "bf16_original": {
+      "niah_single_2k": 0.8333,
+      "niah_single_4k": 0.8333,
+      "niah_4key_2k": 0.5,
+      "niah_4key_4k": 0.6667,
+      "unseen_log_2k": {
+        "hits": 9,
+        "trials": 12,
+        "acc": 0.75
+      },
+      "unseen_log_4k": {
+        "hits": 0,
+        "trials": 12,
+        "acc": 0.0
+      }
+    },
+    "exl3_1p90g_ultra_healed": {
+      "niah_single_2k": 0.3333,
+      "niah_single_4k": 0.3333,
+      "niah_4key_2k": 0.1667,
+      "niah_4key_4k": 0.3333,
+      "unseen_log_2k": {
+        "hits": 2,
+        "trials": 12,
+        "acc": 0.1667
+      },
+      "unseen_log_4k": {
+        "hits": 0,
+        "trials": 12,
+        "acc": 0.0
+      }
+    }
+  },
+  "timings_sec": {
+    "bf16_original": {
+      "arc_easy": 573.0,
+      "arc_challenge_norm": 327.1,
+      "piqa_norm": 245.5,
+      "winogrande": 173.6,
+      "hellaswag_norm": 267.5,
+      "mmlu": 297.9,
+      "gsm8k": 6398.9,
+      "long_context": 6455.0
+    },
+    "exl3_1p90g_ultra_healed": {
+      "arc_easy": 152.9,
+      "arc_challenge_norm": 84.8,
+      "piqa_norm": 70.7,
+      "winogrande": 41.7,
+      "hellaswag_norm": 86.5,
+      "mmlu": 223.4,
+      "gsm8k": 400.0,
+      "long_context": 26.2
+    }
+  }
+}

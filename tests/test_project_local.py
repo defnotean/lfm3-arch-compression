@@ -650,3 +650,27 @@ def test_exl3_1p90g_ultra_integrity():
     assert os.path.isfile(ch15) and os.path.getsize(ch15) > 20_000, f"Missing or tiny chart: {ch15}"
 
 
+def test_long_benchmark_integrity():
+    fp = os.path.join(PROJ_DIR, "results", "phase5_moe", "25_long_benchmark_summary.json")
+    assert os.path.isfile(fp), f"Missing long benchmark summary: {fp}"
+    d = json.load(open(fp, encoding="utf-8"))
+
+    assert d["total_paired_items"] >= 9000
+    expected_n = {
+        "arc_easy": 2376,
+        "arc_challenge_norm": 1172,
+        "piqa_norm": 1838,
+        "winogrande": 1267,
+        "hellaswag_norm": 1000,
+        "mmlu": 1710,
+        "gsm8k_flexible": 250,
+    }
+    for k, n_exp in expected_n.items():
+        pt = d["paired"][k]
+        assert pt["n"] == n_exp, f"Task {k} paired n={pt['n']} != {n_exp}"
+        assert np.isfinite(pt["mcnemar_p"]) and 0.0 <= pt["mcnemar_p"] <= 1.0
+
+    ch16 = os.path.join(PROJ_DIR, "results", "charts", "16_long_benchmark_bf16_vs_1p90g_ultra.png")
+    assert os.path.isfile(ch16) and os.path.getsize(ch16) > 20_000, f"Missing or tiny chart: {ch16}"
+
+

@@ -1,0 +1,92 @@
+{
+  "exl3_1p90g_ultra_healed": {
+    "tag": "exl3_1p90g_ultra_healed",
+    "mode": "exl3",
+    "scores": {
+      "arc_easy": 0.39646,
+      "arc_challenge_norm": 0.25,
+      "piqa_norm": 0.59304,
+      "winogrande": 0.50908,
+      "hellaswag_norm": 0.424,
+      "mmlu": 0.25906,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.476
+    },
+    "timings_sec": {
+      "arc_easy": 152.9,
+      "arc_challenge_norm": 84.8,
+      "piqa_norm": 70.7,
+      "winogrande": 41.7,
+      "hellaswag_norm": 86.5,
+      "mmlu": 223.4,
+      "gsm8k": 400.0,
+      "long_context": 26.2
+    },
+    "model_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-1p90g-ultra-healed",
+    "safetensors_bytes": 2037664424,
+    "bpw_layer": 1.6954,
+    "bpw_head": 5.0079,
+    "fresh_vram_mb": 1947.0,
+    "long_context": {
+      "niah_single_2k": 0.3333,
+      "niah_single_4k": 0.3333,
+      "niah_4key_2k": 0.1667,
+      "niah_4key_4k": 0.3333,
+      "unseen_log_2k": {
+        "hits": 2,
+        "trials": 12,
+        "acc": 0.1667
+      },
+      "unseen_log_4k": {
+        "hits": 0,
+        "trials": 12,
+        "acc": 0.0
+      }
+    },
+    "total_elapsed_sec": 1092.0
+  },
+  "bf16_original": {
+    "tag": "bf16_original",
+    "mode": "bf16",
+    "scores": {
+      "arc_easy": 0.39057,
+      "arc_challenge_norm": 0.25,
+      "piqa_norm": 0.5914,
+      "winogrande": 0.54223,
+      "hellaswag_norm": 0.445,
+      "mmlu": 0.34444,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.34
+    },
+    "timings_sec": {
+      "arc_easy": 573.0,
+      "arc_challenge_norm": 327.1,
+      "piqa_norm": 245.5,
+      "winogrande": 173.6,
+      "hellaswag_norm": 267.5,
+      "mmlu": 297.9,
+      "gsm8k": 6398.9,
+      "long_context": 6455.0
+    },
+    "model_id": "LiquidAI/LFM2.5-8B-A1B",
+    "gpu_layers": 14,
+    "fresh_vram_mb": 9145.8,
+    "long_context": {
+      "niah_single_2k": 0.8333,
+      "niah_single_4k": 0.8333,
+      "niah_4key_2k": 0.5,
+      "niah_4key_4k": 0.6667,
+      "unseen_log_2k": {
+        "hits": 9,
+        "trials": 12,
+        "acc": 0.75
+      },
+      "unseen_log_4k": {
+        "hits": 0,
+        "trials": 12,
+        "acc": 0.0
+      }
+    },
+    "total_elapsed_sec": 14771.6
+  }
+}
