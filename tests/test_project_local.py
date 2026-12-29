@@ -594,3 +594,33 @@ def test_exl3_1t_equiv_scaling_integrity():
     assert os.path.isfile(ch13) and os.path.getsize(ch13) > 20_000, f"Missing or tiny chart: {ch13}"
 
 
+def test_exl3_1p90g_pro_integrity():
+    fp = os.path.join(PROJ_DIR, "results", "phase5_moe", "23_exl3_1p90g_pro_summary.json")
+    assert os.path.isfile(fp), f"Missing 1.90G-Pro summary artifact: {fp}"
+    d = json.load(open(fp, encoding="utf-8"))
+
+    assert d["cleanroom_heal_sha256"] == "490713cbb5ab8d47c763edb2831bb132b26c86dea5456afbbc12b6f503381d7a"
+    bc = d["byte_equality_check"]
+    assert bc["delta_bytes"] == 0
+    assert bc["out_bytes"] <= 2_028_489_949  # strictly <= old EXL3-1.90G bytes
+
+    nk = d["native_val_kl_check"]
+    assert nk["healed_kl"] < nk["src_kl"]
+    assert nk["native_vs_hf_abs_diff"] < 0.01
+
+    by_name = {r["name"]: r for r in d["models"]}
+    old_h = by_name["EXL3-1.90G + Pure-KL v1 (+0 B)"]
+    pro_v = by_name["EXL3-1.90G-Pro (Vanilla)"]
+    pro_h = by_name["EXL3-1.90G-Pro + Pure-KL v2 (+0 B)"]
+
+    assert pro_h["shortconv_iso"] < 1e-4
+    assert pro_h["mean_kl"] < pro_v["mean_kl"] < old_h["mean_kl"]
+    assert pro_h["mc6_ret_pct"] >= 99.0
+    assert pro_h["all7_ret_pct"] > old_h["all7_ret_pct"]
+    assert pro_h["unseen_log_hits"] > old_h["unseen_log_hits"]
+    assert pro_h["sig_drops_vs_bf16"] == []
+
+    ch14 = os.path.join(PROJ_DIR, "results", "charts", "14_exl3_1p90g_pro_upgrade.png")
+    assert os.path.isfile(ch14) and os.path.getsize(ch14) > 20_000, f"Missing or tiny chart: {ch14}"
+
+

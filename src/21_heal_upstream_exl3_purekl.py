@@ -85,6 +85,42 @@ class Exl3ScaleWrap(nn.Module):
         return y * (1.0 + (self.scale_out - s_out_det) / s_out_det).to(y.dtype)
 
 
+class Exl3GateWrap(nn.Module):
+    """Wraps Lfm2MoeTopKRouter with an FP32 master weight, exact BF16/F16 STE, and anchored decay."""
+
+    def __init__(self, base: nn.Module, key: str):
+        super().__init__()
+        self.base = base
+        self.key = key
+        dev = base.weight.device
+        orig_f32 = base.weight.detach().float().clone()
+        self.register_buffer("orig_weight", orig_f32)
+        self.weight_fp32 = nn.Parameter(orig_f32.clone())
+        # Keep base attributes accessible for compatibility
+        self.top_k = base.top_k
+        self.num_experts = base.num_experts
+        self.norm_topk_prob = base.norm_topk_prob
+        self.hidden_dim = base.hidden_dim
+        self.routed_scaling_factor = base.routed_scaling_factor
+        self.use_expert_bias = base.use_expert_bias
+
+    def forward(self, hidden_states: torch.Tensor, expert_bias: torch.Tensor | None = None):
+        w_cast = self.weight_fp32.to(hidden_states.dtype)
+        w_ste = w_cast.detach() + (self.weight_fp32 - self.weight_fp32.detach()).to(hidden_states.dtype)
+        router_logits = F.linear(hidden_states, w_ste)
+        routing_weights = router_logits.sigmoid()
+        if self.use_expert_bias and expert_bias is not None:
+            scores_for_routing = routing_weights + expert_bias
+            _, selected_experts = torch.topk(scores_for_routing, k=self.top_k, dim=-1)
+            routing_weights = torch.gather(routing_weights, dim=1, index=selected_experts).type_as(router_logits)
+        else:
+            routing_weights, selected_experts = torch.topk(routing_weights, k=self.top_k, dim=-1)
+        if self.norm_topk_prob:
+            routing_weights = routing_weights / (routing_weights.sum(dim=-1, keepdim=True) + 1e-6)
+        routing_weights = routing_weights * self.routed_scaling_factor
+        return router_logits, routing_weights, selected_experts
+
+
 def _load_hf_exl3_bf16(src_dir: str) -> nn.Module:
     cfg = AutoConfig.from_pretrained(src_dir)
     if hasattr(cfg, "quantization_config"):
@@ -227,6 +263,7 @@ def _export_and_verify_zero_byte(
     src_dir: str,
     out_dir: str,
     best_scales: Dict[str, Tuple[torch.Tensor, torch.Tensor]],
+    best_gates: Dict[str, torch.Tensor] | None = None,
 ) -> Dict[str, Any]:
     src_st = os.path.join(src_dir, "model.safetensors")
     out_st = os.path.join(out_dir, "model.safetensors")
@@ -274,6 +311,28 @@ def _export_and_verify_zero_byte(
             all_scale_vals.append(s_in.detach().float().view(-1))
             all_scale_vals.append(s_out.detach().float().view(-1))
 
+        if best_gates:
+            for gkey, w_new_f32 in best_gates.items():
+                tk = f"{gkey}.weight"
+                assert tk in hdr, f"Missing gate key in safetensors header: {tk}"
+                meta = hdr[tk]
+                start, end = meta["data_offsets"]
+                n_bytes = end - start
+                if meta["dtype"] == "F16":
+                    arr_new = w_new_f32.detach().cpu().numpy().astype(np.float16)
+                elif meta["dtype"] == "BF16":
+                    arr_new = w_new_f32.detach().cpu().to(torch.bfloat16).view(torch.uint16).numpy()
+                elif meta["dtype"] == "F32":
+                    arr_new = w_new_f32.detach().cpu().numpy().astype(np.float32)
+                else:
+                    raise ValueError(f"Unsupported gate dtype {meta['dtype']} for {tk}")
+                assert np.isfinite(w_new_f32.detach().cpu().numpy()).all(), f"Non-finite gate tensor: {tk}"
+                new_bytes = arr_new.tobytes()
+                assert len(new_bytes) == n_bytes, f"Byte length mismatch for {tk}: {len(new_bytes)} vs {n_bytes}"
+                f.seek(data_base + start)
+                f.write(new_bytes)
+                modified_keys.add(tk)
+
     out_bytes = os.path.getsize(out_st)
     assert out_bytes == src_bytes, f"BYTE-EQUALITY FAILED: src={src_bytes} vs out={out_bytes} (delta={out_bytes - src_bytes:+d} B)"
 
@@ -287,7 +346,7 @@ def _export_and_verify_zero_byte(
             t_src = f_src.get_tensor(k)
             t_out = f_out.get_tensor(k)
             if k in modified_keys:
-                assert t_out.shape == t_src.shape and t_out.dtype == torch.float16 and torch.isfinite(t_out).all()
+                assert t_out.shape == t_src.shape and t_out.dtype == t_src.dtype and torch.isfinite(t_out.float()).all()
             else:
                 assert torch.equal(t_out, t_src), f"Untouched tensor mutated: {k}"
                 untouched += 1
@@ -316,6 +375,7 @@ def main() -> None:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--log-json", default=os.path.join(PROJ_DIR, "results", "phase5_moe", "21_exl3_purekl_heal_logs.json"))
     ap.add_argument("--cache-dir", default=os.path.join(PROJ_DIR, "cache"))
+    ap.add_argument("--teacher-cache", default=None)
     ap.add_argument("--steps", type=int, default=32)
     ap.add_argument("--warmup", type=int, default=4)
     ap.add_argument("--lr", type=float, default=8.0e-4)
@@ -327,13 +387,22 @@ def main() -> None:
     ap.add_argument("--eval-every", type=int, default=8)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--experts-only", action="store_true")
+    ap.add_argument("--include-dense-ffn", action="store_true")
+    ap.add_argument("--train-routers", action="store_true")
+    ap.add_argument("--lr-router", type=float, default=3.0e-5)
+    ap.add_argument("--router-wd", type=float, default=2.0)
     args = ap.parse_args()
 
     set_seed(args.seed)
     t_start = time.time()
     print(f"=== EXL3 +0 B Pure-KL Heal: {args.tag} ===", flush=True)
     print(f"  src={args.src_dir} -> out={args.out_dir}", flush=True)
-    print(f"  steps={args.steps} warmup={args.warmup} lr={args.lr} mbs={args.mbs} acc={args.acc} anchor_wd={args.anchor_wd} clamp=[{args.clamp_lo},{args.clamp_hi}] eval_every={args.eval_every} experts_only={args.experts_only}", flush=True)
+    print(
+        f"  steps={args.steps} warmup={args.warmup} lr={args.lr} mbs={args.mbs} acc={args.acc} anchor_wd={args.anchor_wd} "
+        f"clamp=[{args.clamp_lo},{args.clamp_hi}] eval_every={args.eval_every} experts_only={args.experts_only} "
+        f"include_dense_ffn={args.include_dense_ffn} train_routers={args.train_routers} lr_router={args.lr_router} router_wd={args.router_wd}",
+        flush=True,
+    )
 
     # 1. Clean-Room SHA-256 Gate
     heal_ids = torch.load(os.path.join(args.cache_dir, "lfm25_generic_heal_1024.pt"), weights_only=False)
@@ -344,14 +413,22 @@ def main() -> None:
         f"Requested {args.steps * args.mbs * args.acc} sequences exceeds unique pool {heal_ids.shape[0]}"
     )
 
-    htc = torch.load(os.path.join(args.cache_dir, "lfm25_generic_teacher_1024.pt"), weights_only=False)
+    tc_candidates = []
+    if args.teacher_cache:
+        tc_candidates.append(args.teacher_cache)
+    tc_candidates.append(os.path.join(args.cache_dir, "lfm25_generic_teacher_1024.pt"))
+    tc_candidates.append(r"D:\lfm3-upstream\archive-cache\lfm25_generic_teacher_1024.pt")
+    tc_path = next((p for p in tc_candidates if os.path.isfile(p)), None)
+    assert tc_path is not None, f"Teacher cache not found in: {tc_candidates}"
+    print(f"[Teacher Cache] {tc_path}", flush=True)
+    htc = torch.load(tc_path, weights_only=False)
     tev = torch.load(os.path.join(args.cache_dir, "lfm25_generic_teacher_eval.pt"), weights_only=False)
     tv_all, ti_all, pt_all = htc["tk_vals"], htc["tk_idxs"], htc["p_tail"]
 
     # 2. Load HF-EXL3 BF16 Model
     m_hf = _load_hf_exl3_bf16(args.src_dir)
 
-    # 3. Wrap 2,178 transformer Exl3HfLinear modules (freeze lm_head + everything else!)
+    # 3. Wrap selected Exl3HfLinear modules (+ optional MoE gate.weight routers)
     for p in m_hf.parameters():
         p.requires_grad_(False)
 
@@ -361,7 +438,11 @@ def main() -> None:
         if not isinstance(mod, Exl3HfLinear):
             continue
         if args.experts_only:
-            if ".experts." not in name:
+            is_exp = ".experts." in name
+            is_dense_ffn = args.include_dense_ffn and (
+                name.startswith("model.layers.0.feed_forward.") or name.startswith("model.layers.1.feed_forward.")
+            )
+            if not (is_exp or is_dense_ffn):
                 continue
         elif name == "lm_head":
             continue
@@ -372,20 +453,44 @@ def main() -> None:
         wraps.append(w)
         params.extend([w.scale_in, w.scale_out])
 
-    expected_wraps = 2112 if args.experts_only else 2178
+    expected_wraps = (2112 + (6 if args.include_dense_ffn else 0)) if args.experts_only else 2178
     assert len(wraps) == expected_wraps, f"Expected {expected_wraps} wrapped linears, got {len(wraps)}"
     n_wraps = len(wraps)
-    forbidden_substrings = ("norm", "gate", "expert_bias", "conv.conv", "embed_tokens", "lm_head")
+
+    gate_wraps: List[Exl3GateWrap] = []
+    gate_params: List[nn.Parameter] = []
+    if args.train_routers:
+        for name, mod in list(m_hf.named_modules()):
+            if name.endswith(".feed_forward.gate") and hasattr(mod, "weight") and hasattr(mod, "top_k"):
+                parent_name, _, child = name.rpartition(".")
+                parent = m_hf.get_submodule(parent_name) if parent_name else m_hf
+                gw = Exl3GateWrap(mod, name)
+                setattr(parent, child, gw)
+                gate_wraps.append(gw)
+                gate_params.append(gw.weight_fp32)
+        assert len(gate_wraps) == 22, f"Expected 22 MoE router gates, got {len(gate_wraps)}"
+    n_gates = len(gate_wraps)
+
+    forbidden_substrings = ("norm", "expert_bias", "conv.conv", "embed_tokens", "lm_head")
+    if not args.train_routers:
+        forbidden_substrings = forbidden_substrings + ("gate",)
     if args.experts_only:
-        forbidden_substrings = forbidden_substrings + ("conv", "self_attn", "layers.0.", "layers.1.")
+        forbidden_substrings = forbidden_substrings + ("conv", "self_attn")
+        if not args.include_dense_ffn:
+            forbidden_substrings = forbidden_substrings + ("layers.0.", "layers.1.")
     bad_train = [
         n for n, p in m_hf.named_parameters()
         if p.requires_grad and any(s in n.lower() for s in forbidden_substrings)
     ]
     assert not bad_train, f"Forbidden trainable parameters detected: {bad_train[:10]}"
-    n_train = sum(p.numel() for p in params)
-    frozen_desc = "spine/conv/attn/dense/lm_head/norms/routers/embed FROZEN" if args.experts_only else "lm_head/norms/conv/routers/embed FROZEN"
-    print(f"[Trainable] {len(wraps)} wrapped linears ({len(params)} FP32 vectors, {n_train:,} params); {frozen_desc}", flush=True)
+    n_train_scale = sum(p.numel() for p in params)
+    n_train_gate = sum(p.numel() for p in gate_params)
+    n_train = n_train_scale + n_train_gate
+    print(
+        f"[Trainable] {n_wraps} wrapped linears ({n_train_scale:,} scale params) | "
+        f"{n_gates} MoE gate.weight routers ({n_train_gate:,} router params) | total={n_train:,}",
+        flush=True,
+    )
 
     # 4. Step-0 held-out generic Val KL
     val_kl_0 = _eval_generic_val_kl_hf(m_hf, tev)
@@ -397,6 +502,9 @@ def main() -> None:
         w.key: (torch.ones(w.scale_in.shape, dtype=torch.float32), torch.ones(w.scale_out.shape, dtype=torch.float32))
         for w in wraps
     }
+    best_gates: Dict[str, torch.Tensor] | None = (
+        {gw.key: gw.orig_weight.detach().cpu().clone() for gw in gate_wraps} if gate_wraps else None
+    )
     val_curve: List[Dict[str, Any]] = [{"step": 0, "val_kl": round(val_kl_0, 5)}]
     train_curve: List[Dict[str, Any]] = []
 
@@ -407,7 +515,11 @@ def main() -> None:
     m_hf.config.use_cache = False
     m_hf.train()
 
-    opt = torch.optim.AdamW(params, lr=args.lr, betas=(0.9, 0.95), weight_decay=0.0)
+    opt_groups = [{"params": params, "lr": args.lr, "weight_decay": 0.0}]
+    if gate_params:
+        opt_groups.append({"params": gate_params, "lr": args.lr_router, "weight_decay": 0.0})
+    all_opt_params = params + gate_params
+    opt = torch.optim.AdamW(opt_groups, betas=(0.9, 0.95))
     rng = np.random.default_rng(args.seed)
     order = rng.permutation(heal_ids.shape[0])
     ptr = 0
@@ -423,6 +535,9 @@ def main() -> None:
             mult = 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * prog))
         cur_lr = args.lr * mult
         opt.param_groups[0]["lr"] = cur_lr
+        cur_lr_r = args.lr_router * mult
+        if gate_params:
+            opt.param_groups[1]["lr"] = cur_lr_r
         opt.zero_grad(set_to_none=True)
 
         skl = 0.0
@@ -440,22 +555,27 @@ def main() -> None:
             (l_kl / args.acc).backward()
             skl += float(l_kl.item()) / args.acc
 
-        gn = float(torch.nn.utils.clip_grad_norm_(params, 1.0).item())
+        gn = float(torch.nn.utils.clip_grad_norm_(all_opt_params, 1.0).item())
         if not math.isfinite(gn):
             raise RuntimeError(f"Non-finite grad norm at step {step}: {gn}")
         if step == 1:
             assert gn > 0.0, "Zero gradient norm at step 1!"
         opt.step()
-        # Parameter-count-independent decoupled AdamW anchor decay toward 1.0
+        # Parameter-count-independent decoupled AdamW anchor decay toward 1.0 (scales) and orig_weight (routers)
         if args.anchor_wd > 0.0:
             with torch.no_grad():
                 alpha = min(cur_lr * args.anchor_wd, 0.25)
                 for p in params:
                     p.add_(1.0 - p, alpha=alpha)
+        if gate_wraps and args.router_wd > 0.0:
+            with torch.no_grad():
+                alpha_r = min(cur_lr_r * args.router_wd, 0.25)
+                for gw in gate_wraps:
+                    gw.weight_fp32.add_(gw.orig_weight - gw.weight_fp32, alpha=alpha_r)
         with torch.no_grad():
             for p in params:
                 p.clamp_(args.clamp_lo, args.clamp_hi)
-            rms_dev = math.sqrt(sum(float(((p - 1.0) ** 2).sum().item()) for p in params) / float(n_train))
+            rms_dev = math.sqrt(sum(float(((p - 1.0) ** 2).sum().item()) for p in params) / float(n_train_scale))
 
         peak_vram_mb = max(peak_vram_mb, torch.cuda.max_memory_allocated() / (1024**2))
         if step in (1, 2, 4) or step % 4 == 0 or step == args.steps:
@@ -485,6 +605,8 @@ def main() -> None:
                     w.key: (w.scale_in.detach().cpu().clone(), w.scale_out.detach().cpu().clone())
                     for w in wraps
                 }
+                if gate_wraps:
+                    best_gates = {gw.key: gw.weight_fp32.detach().cpu().clone() for gw in gate_wraps}
 
     train_elapsed = round(time.time() - t_train, 1)
     if best_step == 0 or best_val_kl >= val_kl_0:
@@ -493,12 +615,12 @@ def main() -> None:
     # Free training graph & model BEFORE export + native reload check
     emb_hook.remove()
     m_hf.gradient_checkpointing_disable()
-    del opt, wraps, params, m_hf
+    del opt, wraps, params, gate_wraps, gate_params, all_opt_params, m_hf
     _free()
 
     # 5. Export + Exact +0 B & Bitwise Verification
-    print(f"\n[Export] Folding best_step={best_step} (val_kl={best_val_kl:.5f}) into FP16 suh/svh -> {args.out_dir}", flush=True)
-    export_stats = _export_and_verify_zero_byte(args.src_dir, args.out_dir, best_scales)
+    print(f"\n[Export] Folding best_step={best_step} (val_kl={best_val_kl:.5f}) into FP16 suh/svh{' + gate.weight' if best_gates else ''} -> {args.out_dir}", flush=True)
+    export_stats = _export_and_verify_zero_byte(args.src_dir, args.out_dir, best_scales, best_gates=best_gates)
     print(
         f"[Export Verified] src={export_stats['src_bytes']:,} B | out={export_stats['out_bytes']:,} B | delta={export_stats['delta_bytes']:+d} B | "
         f"modified={export_stats['modified_tensors']} | untouched_eq={export_stats['untouched_bitwise_equal']} | "
@@ -537,12 +659,17 @@ def main() -> None:
             "seed": args.seed,
             "lm_head_frozen": True,
             "rmsnorms_frozen": True,
-            "routers_frozen": True,
+            "routers_frozen": not bool(args.train_routers),
             "shortconv_kernels_frozen": True,
             "trellis_frozen": True,
             "embed_tokens_frozen": True,
             "experts_only": bool(args.experts_only),
+            "include_dense_ffn": bool(args.include_dense_ffn),
+            "train_routers": bool(args.train_routers),
+            "lr_router": args.lr_router if args.train_routers else 0.0,
+            "router_wd": args.router_wd if args.train_routers else 0.0,
             "wrapped_linears": int(n_wraps),
+            "trained_gates": int(n_gates),
             "trainable_params": int(n_train),
         },
         "hf_val_kl_0": round(val_kl_0, 5),

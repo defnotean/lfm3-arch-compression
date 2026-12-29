@@ -1,0 +1,1220 @@
+{
+  "upstream_exl3_1p90g_pro": {
+    "source": "upstream_exllamav3_v1.7.6",
+    "export": {
+      "save_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-1p90g-pro",
+      "safetensors_bytes": 2027342384,
+      "safetensors_gb": 2.0273,
+      "safetensors_gib": 1.8881,
+      "safetensors_mb": 1933.42
+    },
+    "bpw_layer": 1.6854,
+    "bpw_head": 5.0079,
+    "fresh_load_vram_mb": 1876.8,
+    "sanity": {
+      "shortconv_isolation_max_abs_diff": 0.0,
+      "logit_cosine_vs_bf16_64tok": 0.95733,
+      "sample_math_gen": "Okay, let's solve this equation: 3x + 7 = 28. Hmm, I need to find the value of x. So, first, I should isolate x. To do that, I need to subtract 7 from both sides. Let me do that step by step.\n\nStartin"
+    },
+    "speed": {
+      "weights_vram_mb": 1895.1,
+      "b1_decode_tok_s": 34.18,
+      "b1_prefill_2048_tok_s": 12617.3
+    },
+    "wt2_test": {
+      "base": {
+        "label": "upstream_exl3_1p90g_pro",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.804862,
+        "ppl": 44.919,
+        "ppl_ratio_vs_bf16": 1.3238,
+        "ppl_retention_pct": 75.54,
+        "mean_kl": 0.57709,
+        "median_kl": 0.34912,
+        "p95_kl": 1.91336,
+        "p99_kl": 3.67512,
+        "top1_agree": 0.65728,
+        "hiconf_top1_agree": 0.93719
+      }
+    },
+    "live_suite": {
+      "generations": {
+        "math": {
+          "answer": "Okay, let's solve this equation: 3x + 7 = 28. Hmm, I need to find the value of x. So, first, I should isolate x. To do that, I need to subtract 7 from both sides. Let me do that step by step.\n\nStarting with 3x + 7 = 28. Subtract 7 from both sides: 3x = 28 - 7. That gives me 3x = 21. Then, divide both sides by 3 to solve for x. So, x = 21 / 3. That equals 7. Wait, is that right? Let me check.\n\nIf I plug x = 7 back into the original equation: 3*7 + 7 = 21 + 7 = 28. Yep, that works. So the answer is 7. I think that's correct. No mistakes here. The steps were straightforward: subtract 7, then divide by 3. So the final integer is 7.\n</think>\nTo solve the equation \\(3x + 7 = 28\\), follow these steps:\n\n1. **Isolate the variable \\(x\\)**: Subtract 7 from both sides of the equation.  \n   \\",
+          "had_think": false
+        },
+        "code": {
+          "answer": "Okay, I need to write a Python function called is_palindrome that checks if a string is a palindrome, ignoring spaces and case. Let's think about how to approach this.\n\nFirst, what's a palindrome? A word that reads the same forwards and backwards. So, for example, \"madam\" or \"racecar\". But the function should ignore spaces and case, so we need to preprocess the input string.\n\nSo the steps would be: remove all spaces from the string, convert it to lowercase (or uppercase), then check if it's equal to its reverse.\n\nLet me outline the steps:\n\n1. Remove spaces: Maybe using replace() method. Like s.replace(\" \", \"\"). That would remove all spaces.\n2. Convert to lowercase: s.lower()\n3. Compare the string with its reversed version.\n\nSo the function would be something like:\n\ndef is_palindrome(s):\n    cleaned = s.replace(\" \", \"\").lower()\n    return cleaned == cleaned[::-1]\n\nWait, that's straightforward. Let me test some examples.\n\nTest case 1: \"Madam\" \u2192 cleaned becomes \"madam\", reversed is \"madam\" \u2192 returns True.\n\nTest case 2: \"A man, a plan, a canal, Panama",
+          "had_think": true
+        },
+        "qa": {
+          "answer": "Okay, the user wants two sentences explaining why ice floats on liquid water. Let me think about the basic science here. Ice is made of water molecules arranged in a crystalline structure, which is less dense than liquid water. So, the density difference is the key point. I should mention that ice is less dense than liquid water because of its structure. Also, the temperature difference plays a role. When ice is at 0\u00b0C and liquid water is at 4\u00b0C, the density difference causes ice to float. Wait, but why does ice float? Because it's less dense. So the first sentence should state that ice is less dense than liquid water. The second sentence could explain that the lower temperature of ice compared to liquid water makes it float. Let me check if that's accurate. Yes, ice is less dense, and the temperature difference is why it floats. So combining those two points into two sentences. Make sure each sentence is concise and clear. Avoid any unnecessary details. That should work.\n</think>\nIce floats on liquid water because its crystalline structure is less dense than liquid water, allowing it to occupy a larger volume at the same mass. Additionally, ice is colder than liquid water, which further reduces its density compared to the warmer liquid state",
+          "had_think": false
+        }
+      },
+      "niah_2k": {
+        "single_2048": 1.0,
+        "multikey_4_2048": 0.1667
+      },
+      "unseen_incident_log_2k": {
+        "hits": 4,
+        "trials": 6,
+        "acc": 0.6667
+      }
+    },
+    "lmeval": {
+      "elapsed_sec": 1089.9,
+      "arc_easy": 0.3875,
+      "arc_challenge_norm": 0.2175,
+      "piqa_norm": 0.5775,
+      "winogrande": 0.4875,
+      "hellaswag_norm": 0.46,
+      "mmlu": 0.26316,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.31667
+    },
+    "paired_mcnemar": {
+      "vs_bf16": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.255,
+          "comp_acc": 0.2175,
+          "delta": -0.0375,
+          "ci95_lo": -0.075,
+          "ci95_hi": 0.0,
+          "both_ok": 66,
+          "both_fail": 277,
+          "regressions_b": 36,
+          "improvements_c": 21,
+          "mcnemar_p": 0.06273668035582848
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.385,
+          "comp_acc": 0.3875,
+          "delta": 0.0025,
+          "ci95_lo": -0.0375,
+          "ci95_hi": 0.0425,
+          "both_ok": 120,
+          "both_fail": 211,
+          "regressions_b": 34,
+          "improvements_c": 35,
+          "mcnemar_p": 1.0
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.38333,
+          "comp_acc": 0.31667,
+          "delta": -0.06667,
+          "ci95_lo": -0.23333,
+          "ci95_hi": 0.1,
+          "both_ok": 9,
+          "both_fail": 27,
+          "regressions_b": 14,
+          "improvements_c": 10,
+          "mcnemar_p": 0.5412561893463135
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.44667,
+          "comp_acc": 0.46,
+          "delta": 0.01333,
+          "ci95_lo": -0.03,
+          "ci95_hi": 0.05667,
+          "both_ok": 116,
+          "both_fail": 144,
+          "regressions_b": 18,
+          "improvements_c": 22,
+          "mcnemar_p": 0.6358280026288412
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.30526,
+          "comp_acc": 0.26316,
+          "delta": -0.04211,
+          "ci95_lo": -0.10535,
+          "ci95_hi": 0.02105,
+          "both_ok": 36,
+          "both_fail": 159,
+          "regressions_b": 51,
+          "improvements_c": 39,
+          "mcnemar_p": 0.24610644971627832
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.615,
+          "comp_acc": 0.5775,
+          "delta": -0.0375,
+          "ci95_lo": -0.0775,
+          "ci95_hi": 0.005,
+          "both_ok": 202,
+          "both_fail": 125,
+          "regressions_b": 44,
+          "improvements_c": 29,
+          "mcnemar_p": 0.10064367752023572
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.49,
+          "comp_acc": 0.4875,
+          "delta": -0.0025,
+          "ci95_lo": -0.06006,
+          "ci95_hi": 0.055,
+          "both_ok": 123,
+          "both_fail": 132,
+          "regressions_b": 73,
+          "improvements_c": 72,
+          "mcnemar_p": 1.0
+        }
+      },
+      "vs_control": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.2225,
+          "comp_acc": 0.2175,
+          "delta": -0.005,
+          "ci95_lo": -0.0375,
+          "ci95_hi": 0.0275,
+          "both_ok": 64,
+          "both_fail": 288,
+          "regressions_b": 25,
+          "improvements_c": 23,
+          "mcnemar_p": 0.8854334972865135
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.3975,
+          "comp_acc": 0.3875,
+          "delta": -0.01,
+          "ci95_lo": -0.05,
+          "ci95_hi": 0.03,
+          "both_ok": 124,
+          "both_fail": 210,
+          "regressions_b": 35,
+          "improvements_c": 31,
+          "mcnemar_p": 0.7122308826373509
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.28333,
+          "comp_acc": 0.31667,
+          "delta": 0.03333,
+          "ci95_lo": -0.1,
+          "ci95_hi": 0.18333,
+          "both_ok": 9,
+          "both_fail": 33,
+          "regressions_b": 8,
+          "improvements_c": 10,
+          "mcnemar_p": 0.8145294189453125
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.41667,
+          "comp_acc": 0.46,
+          "delta": 0.04333,
+          "ci95_lo": 0.00333,
+          "ci95_hi": 0.08333,
+          "both_ok": 114,
+          "both_fail": 151,
+          "regressions_b": 11,
+          "improvements_c": 24,
+          "mcnemar_p": 0.040959591511636986
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.27719,
+          "comp_acc": 0.26316,
+          "delta": -0.01404,
+          "ci95_lo": -0.07368,
+          "ci95_hi": 0.04561,
+          "both_ok": 44,
+          "both_fail": 175,
+          "regressions_b": 35,
+          "improvements_c": 31,
+          "mcnemar_p": 0.7122308826373509
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.5375,
+          "comp_acc": 0.5775,
+          "delta": 0.04,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0825,
+          "both_ok": 190,
+          "both_fail": 144,
+          "regressions_b": 25,
+          "improvements_c": 41,
+          "mcnemar_p": 0.06401750413722565
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.5375,
+          "comp_acc": 0.4875,
+          "delta": -0.05,
+          "ci95_lo": -0.115,
+          "ci95_hi": 0.01006,
+          "both_ok": 126,
+          "both_fail": 116,
+          "regressions_b": 89,
+          "improvements_c": 69,
+          "mcnemar_p": 0.13038570384790601
+        }
+      },
+      "vs_v3": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.245,
+          "comp_acc": 0.2175,
+          "delta": -0.0275,
+          "ci95_lo": -0.065,
+          "ci95_hi": 0.0125,
+          "both_ok": 61,
+          "both_fail": 276,
+          "regressions_b": 37,
+          "improvements_c": 26,
+          "mcnemar_p": 0.20736789985685422
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.44,
+          "comp_acc": 0.3875,
+          "delta": -0.0525,
+          "ci95_lo": -0.095,
+          "ci95_hi": -0.0125,
+          "both_ok": 130,
+          "both_fail": 199,
+          "regressions_b": 46,
+          "improvements_c": 25,
+          "mcnemar_p": 0.01699465257343638
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.25,
+          "comp_acc": 0.31667,
+          "delta": 0.06667,
+          "ci95_lo": -0.08333,
+          "ci95_hi": 0.23333,
+          "both_ok": 6,
+          "both_fail": 32,
+          "regressions_b": 9,
+          "improvements_c": 13,
+          "mcnemar_p": 0.5234670639038086
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.43333,
+          "comp_acc": 0.46,
+          "delta": 0.02667,
+          "ci95_lo": -0.01333,
+          "ci95_hi": 0.06667,
+          "both_ok": 116,
+          "both_fail": 148,
+          "regressions_b": 14,
+          "improvements_c": 22,
+          "mcnemar_p": 0.24298495403490966
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.29123,
+          "comp_acc": 0.26316,
+          "delta": -0.02807,
+          "ci95_lo": -0.0807,
+          "ci95_hi": 0.02456,
+          "both_ok": 49,
+          "both_fail": 176,
+          "regressions_b": 34,
+          "improvements_c": 26,
+          "mcnemar_p": 0.36629400670329104
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.6,
+          "comp_acc": 0.5775,
+          "delta": -0.0225,
+          "ci95_lo": -0.06,
+          "ci95_hi": 0.015,
+          "both_ok": 205,
+          "both_fail": 134,
+          "regressions_b": 35,
+          "improvements_c": 26,
+          "mcnemar_p": 0.30567741986311836
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.4925,
+          "comp_acc": 0.4875,
+          "delta": -0.005,
+          "ci95_lo": -0.065,
+          "ci95_hi": 0.0525,
+          "both_ok": 120,
+          "both_fail": 128,
+          "regressions_b": 77,
+          "improvements_c": 75,
+          "mcnemar_p": 0.9353893704780416
+        }
+      },
+      "vs_zd_0st": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.225,
+          "comp_acc": 0.2175,
+          "delta": -0.0075,
+          "ci95_lo": -0.04256,
+          "ci95_hi": 0.03,
+          "both_ok": 62,
+          "both_fail": 285,
+          "regressions_b": 28,
+          "improvements_c": 25,
+          "mcnemar_p": 0.7838463022094988
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.4225,
+          "comp_acc": 0.3875,
+          "delta": -0.035,
+          "ci95_lo": -0.0775,
+          "ci95_hi": 0.005,
+          "both_ok": 125,
+          "both_fail": 201,
+          "regressions_b": 44,
+          "improvements_c": 30,
+          "mcnemar_p": 0.13017768031912758
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.36667,
+          "comp_acc": 0.31667,
+          "delta": -0.05,
+          "ci95_lo": -0.23333,
+          "ci95_hi": 0.13333,
+          "both_ok": 5,
+          "both_fail": 24,
+          "regressions_b": 17,
+          "improvements_c": 14,
+          "mcnemar_p": 0.720100131817162
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.44333,
+          "comp_acc": 0.46,
+          "delta": 0.01667,
+          "ci95_lo": -0.02333,
+          "ci95_hi": 0.05667,
+          "both_ok": 118,
+          "both_fail": 147,
+          "regressions_b": 15,
+          "improvements_c": 20,
+          "mcnemar_p": 0.4995598332025112
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.28421,
+          "comp_acc": 0.26316,
+          "delta": -0.02105,
+          "ci95_lo": -0.0807,
+          "ci95_hi": 0.03509,
+          "both_ok": 40,
+          "both_fail": 169,
+          "regressions_b": 41,
+          "improvements_c": 35,
+          "mcnemar_p": 0.566573442398685
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.5775,
+          "comp_acc": 0.5775,
+          "delta": 0.0,
+          "ci95_lo": -0.0375,
+          "ci95_hi": 0.0375,
+          "both_ok": 200,
+          "both_fail": 138,
+          "regressions_b": 31,
+          "improvements_c": 31,
+          "mcnemar_p": 1.0
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.4825,
+          "comp_acc": 0.4875,
+          "delta": 0.005,
+          "ci95_lo": -0.0575,
+          "ci95_hi": 0.0675,
+          "both_ok": 114,
+          "both_fail": 126,
+          "regressions_b": 79,
+          "improvements_c": 81,
+          "mcnemar_p": 0.9370201692131983
+        }
+      },
+      "vs_zd_healed": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.2325,
+          "comp_acc": 0.2175,
+          "delta": -0.015,
+          "ci95_lo": -0.0525,
+          "ci95_hi": 0.0225,
+          "both_ok": 61,
+          "both_fail": 281,
+          "regressions_b": 32,
+          "improvements_c": 26,
+          "mcnemar_p": 0.5118423084381691
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.42,
+          "comp_acc": 0.3875,
+          "delta": -0.0325,
+          "ci95_lo": -0.0725,
+          "ci95_hi": 0.00506,
+          "both_ok": 129,
+          "both_fail": 206,
+          "regressions_b": 39,
+          "improvements_c": 26,
+          "mcnemar_p": 0.1360323948778921
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.33333,
+          "comp_acc": 0.31667,
+          "delta": -0.01667,
+          "ci95_lo": -0.16667,
+          "ci95_hi": 0.13333,
+          "both_ok": 9,
+          "both_fail": 30,
+          "regressions_b": 11,
+          "improvements_c": 10,
+          "mcnemar_p": 1.0
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.45333,
+          "comp_acc": 0.46,
+          "delta": 0.00667,
+          "ci95_lo": -0.03008,
+          "ci95_hi": 0.04667,
+          "both_ok": 120,
+          "both_fail": 146,
+          "regressions_b": 16,
+          "improvements_c": 18,
+          "mcnemar_p": 0.8641662404406816
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.3193,
+          "comp_acc": 0.26316,
+          "delta": -0.05614,
+          "ci95_lo": -0.12281,
+          "ci95_hi": 0.01053,
+          "both_ok": 35,
+          "both_fail": 154,
+          "regressions_b": 56,
+          "improvements_c": 40,
+          "mcnemar_p": 0.1253456971884926
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.5925,
+          "comp_acc": 0.5775,
+          "delta": -0.015,
+          "ci95_lo": -0.0525,
+          "ci95_hi": 0.0275,
+          "both_ok": 202,
+          "both_fail": 134,
+          "regressions_b": 35,
+          "improvements_c": 29,
+          "mcnemar_p": 0.5323087760278422
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.4725,
+          "comp_acc": 0.4875,
+          "delta": 0.015,
+          "ci95_lo": -0.04506,
+          "ci95_hi": 0.075,
+          "both_ok": 110,
+          "both_fail": 126,
+          "regressions_b": 79,
+          "improvements_c": 85,
+          "mcnemar_p": 0.6963409692892951
+        }
+      }
+    },
+    "elapsed_sec": 1524.2
+  },
+  "exl3_1p90g_pro_purekl_healed": {
+    "source": "upstream_exllamav3_v1.7.6",
+    "export": {
+      "save_dir": "D:\\lfm3-upstream\\models\\lfm25-exl3-1p90g-pro-healed",
+      "safetensors_bytes": 2027342384,
+      "safetensors_gb": 2.0273,
+      "safetensors_gib": 1.8881,
+      "safetensors_mb": 1933.42
+    },
+    "bpw_layer": 1.6854,
+    "bpw_head": 5.0079,
+    "fresh_load_vram_mb": 1876.8,
+    "sanity": {
+      "shortconv_isolation_max_abs_diff": 0.0,
+      "logit_cosine_vs_bf16_64tok": 0.93088,
+      "sample_math_gen": "Okay, let's see. I need to solve the equation 3x + 7 = 28. Hmm, so first, I should isolate x. Let me subtract 7 from both sides. That would give me 3x = 28 - 7. Wait, 28 minus 7"
+    },
+    "speed": {
+      "weights_vram_mb": 1895.1,
+      "b1_decode_tok_s": 45.64,
+      "b1_prefill_2048_tok_s": 13856.9
+    },
+    "wt2_test": {
+      "base": {
+        "label": "exl3_1p90g_pro_purekl_healed",
+        "kl_method": "exact_full_vocab_fp32",
+        "tokens_scored": 292721,
+        "mean_nll": 3.557414,
+        "ppl": 35.0724,
+        "ppl_ratio_vs_bf16": 1.0336,
+        "ppl_retention_pct": 96.75,
+        "mean_kl": 0.50199,
+        "median_kl": 0.30563,
+        "p95_kl": 1.64,
+        "p99_kl": 3.2169,
+        "top1_agree": 0.68177,
+        "hiconf_top1_agree": 0.95095
+      }
+    },
+    "live_suite": {
+      "generations": {
+        "math": {
+          "answer": "To solve the equation \\(3x + 7 = 28\\), we first isolate \\(x\\) by subtracting 7 from both sides:\n\n\\[\n3x = 28 - 7 = 21\n\\]\n\nThen, divide both sides by 3:\n\n\\[\nx = \\frac{21}{3} = 7\n\\]\n\nVerification: Substituting \\(x = 7\\) into the original equation gives \\(3(7) + 7 = 21 + 7",
+          "had_think": true
+        },
+        "code": {
+          "answer": "Okay, I need to write a Python function called is_palindrome that checks if a string is a palindrome, ignoring spaces and case. Let's think about how to approach this.\n\nFirst, the function should ignore spaces. So, I should remove all spaces from the input string. How do I do that? Maybe using the replace method, replacing each space with an empty string. So s.replace(' ', '') would get rid of spaces.\n\nThen, the case should be ignored. So I need to convert the entire string to lowercase. So s.lower() would convert all characters to lowercase. So combining these two steps: first remove spaces, then convert to lowercase.\n\nOnce the string is cleaned, check if it's a palindrome. A palindrome is a string that reads the same forwards and backwards. So, for example, \"madam\" is a palindrome. So the cleaned string should be compared to its reverse.\n\nSo the steps are: take the input string, remove spaces, convert to lowercase, then check if it equals its reverse.\n\nSo the function would be:\n\ndef is_palindrome(s):\n    cleaned = s.replace(' ', '').lower()\n    return cleaned == cleaned[::-1]\n\nWait, that's straightforward. Let me test some examples. For example, if",
+          "had_think": true
+        },
+        "qa": {
+          "answer": "Okay, the user wants two sentences explaining why ice floats on liquid water. Let me think about the key points. First, ice is less dense than liquid water. That's because the molecules in ice form a crystalline structure with more space between them, making it less dense. So, the first sentence should mention that ice is less dense than liquid water.\n\nThen, the second sentence needs to explain why this density difference causes ice to float. The reason is that the buoyant force from the liquid water supports the ice, allowing it to float. So, the second sentence should state that the lower density of ice allows it to float due to buoyancy.\n\nWait, but maybe I should check if there's any other factor. Like, the temperature difference? But the main reason is density. So the two sentences should focus on density and buoyancy. Let me make sure the sentences are concise and clear. Also, the user might be a student needing a simple explanation. So, I'll stick to those two points. No extra info. That should be sufficient.\n</think>\nIce floats on liquid water because it is less dense than water, allowing it to displace more water and exert a buoyant upward force. The lower density of ice, due to its crystalline",
+          "had_think": false
+        }
+      },
+      "niah_2k": {
+        "single_2048": 1.0,
+        "multikey_4_2048": 0.3333
+      },
+      "unseen_incident_log_2k": {
+        "hits": 4,
+        "trials": 6,
+        "acc": 0.6667
+      }
+    },
+    "lmeval": {
+      "elapsed_sec": 1255.7,
+      "arc_easy": 0.4375,
+      "arc_challenge_norm": 0.2575,
+      "piqa_norm": 0.595,
+      "winogrande": 0.51,
+      "hellaswag_norm": 0.44333,
+      "mmlu": 0.28772,
+      "gsm8k_strict": 0.0,
+      "gsm8k_flexible": 0.26667
+    },
+    "paired_mcnemar": {
+      "vs_bf16": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.255,
+          "comp_acc": 0.2575,
+          "delta": 0.0025,
+          "ci95_lo": -0.035,
+          "ci95_hi": 0.0375,
+          "both_ok": 77,
+          "both_fail": 272,
+          "regressions_b": 25,
+          "improvements_c": 26,
+          "mcnemar_p": 1.0
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.385,
+          "comp_acc": 0.4375,
+          "delta": 0.0525,
+          "ci95_lo": 0.01,
+          "ci95_hi": 0.095,
+          "both_ok": 124,
+          "both_fail": 195,
+          "regressions_b": 30,
+          "improvements_c": 51,
+          "mcnemar_p": 0.02565435797169624
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.38333,
+          "comp_acc": 0.26667,
+          "delta": -0.11667,
+          "ci95_lo": -0.28333,
+          "ci95_hi": 0.05,
+          "both_ok": 7,
+          "both_fail": 28,
+          "regressions_b": 16,
+          "improvements_c": 9,
+          "mcnemar_p": 0.2295229434967041
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.44667,
+          "comp_acc": 0.44333,
+          "delta": -0.00333,
+          "ci95_lo": -0.04333,
+          "ci95_hi": 0.03667,
+          "both_ok": 114,
+          "both_fail": 147,
+          "regressions_b": 20,
+          "improvements_c": 19,
+          "mcnemar_p": 1.0
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.30526,
+          "comp_acc": 0.28772,
+          "delta": -0.01754,
+          "ci95_lo": -0.08421,
+          "ci95_hi": 0.04561,
+          "both_ok": 40,
+          "both_fail": 156,
+          "regressions_b": 47,
+          "improvements_c": 42,
+          "mcnemar_p": 0.6718086491746109
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.615,
+          "comp_acc": 0.595,
+          "delta": -0.02,
+          "ci95_lo": -0.06,
+          "ci95_hi": 0.02,
+          "both_ok": 207,
+          "both_fail": 123,
+          "regressions_b": 39,
+          "improvements_c": 31,
+          "mcnemar_p": 0.40296307504607976
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.49,
+          "comp_acc": 0.51,
+          "delta": 0.02,
+          "ci95_lo": -0.0375,
+          "ci95_hi": 0.08,
+          "both_ok": 125,
+          "both_fail": 125,
+          "regressions_b": 71,
+          "improvements_c": 79,
+          "mcnemar_p": 0.567775487675328
+        }
+      },
+      "vs_control": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.2225,
+          "comp_acc": 0.2575,
+          "delta": 0.035,
+          "ci95_lo": -0.0025,
+          "ci95_hi": 0.0725,
+          "both_ok": 67,
+          "both_fail": 275,
+          "regressions_b": 22,
+          "improvements_c": 36,
+          "mcnemar_p": 0.08694889972991102
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.3975,
+          "comp_acc": 0.4375,
+          "delta": 0.04,
+          "ci95_lo": -0.0025,
+          "ci95_hi": 0.085,
+          "both_ok": 125,
+          "both_fail": 191,
+          "regressions_b": 34,
+          "improvements_c": 50,
+          "mcnemar_p": 0.10113634213880449
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.28333,
+          "comp_acc": 0.26667,
+          "delta": -0.01667,
+          "ci95_lo": -0.15,
+          "ci95_hi": 0.10042,
+          "both_ok": 9,
+          "both_fail": 36,
+          "regressions_b": 8,
+          "improvements_c": 7,
+          "mcnemar_p": 1.0
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.41667,
+          "comp_acc": 0.44333,
+          "delta": 0.02667,
+          "ci95_lo": -0.01333,
+          "ci95_hi": 0.06667,
+          "both_ok": 110,
+          "both_fail": 152,
+          "regressions_b": 15,
+          "improvements_c": 23,
+          "mcnemar_p": 0.2558750795433298
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.27719,
+          "comp_acc": 0.28772,
+          "delta": 0.01053,
+          "ci95_lo": -0.04912,
+          "ci95_hi": 0.07368,
+          "both_ok": 43,
+          "both_fail": 167,
+          "regressions_b": 36,
+          "improvements_c": 39,
+          "mcnemar_p": 0.8175538505509841
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.5375,
+          "comp_acc": 0.595,
+          "delta": 0.0575,
+          "ci95_lo": 0.0175,
+          "ci95_hi": 0.1,
+          "both_ok": 190,
+          "both_fail": 137,
+          "regressions_b": 25,
+          "improvements_c": 48,
+          "mcnemar_p": 0.009542211425865477
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.5375,
+          "comp_acc": 0.51,
+          "delta": -0.0275,
+          "ci95_lo": -0.0925,
+          "ci95_hi": 0.0325,
+          "both_ok": 131,
+          "both_fail": 112,
+          "regressions_b": 84,
+          "improvements_c": 73,
+          "mcnemar_p": 0.4249115601338558
+        }
+      },
+      "vs_v3": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.245,
+          "comp_acc": 0.2575,
+          "delta": 0.0125,
+          "ci95_lo": -0.02,
+          "ci95_hi": 0.045,
+          "both_ok": 78,
+          "both_fail": 277,
+          "regressions_b": 20,
+          "improvements_c": 25,
+          "mcnemar_p": 0.5514843298025198
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.44,
+          "comp_acc": 0.4375,
+          "delta": -0.0025,
+          "ci95_lo": -0.0425,
+          "ci95_hi": 0.04,
+          "both_ok": 140,
+          "both_fail": 189,
+          "regressions_b": 36,
+          "improvements_c": 35,
+          "mcnemar_p": 1.0
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.25,
+          "comp_acc": 0.26667,
+          "delta": 0.01667,
+          "ci95_lo": -0.11667,
+          "ci95_hi": 0.15,
+          "both_ok": 7,
+          "both_fail": 36,
+          "regressions_b": 8,
+          "improvements_c": 9,
+          "mcnemar_p": 1.0
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.43333,
+          "comp_acc": 0.44333,
+          "delta": 0.01,
+          "ci95_lo": -0.02333,
+          "ci95_hi": 0.04333,
+          "both_ok": 119,
+          "both_fail": 156,
+          "regressions_b": 11,
+          "improvements_c": 14,
+          "mcnemar_p": 0.6900379657745361
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.29123,
+          "comp_acc": 0.28772,
+          "delta": -0.00351,
+          "ci95_lo": -0.05965,
+          "ci95_hi": 0.05263,
+          "both_ok": 49,
+          "both_fail": 169,
+          "regressions_b": 34,
+          "improvements_c": 33,
+          "mcnemar_p": 1.0
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.6,
+          "comp_acc": 0.595,
+          "delta": -0.005,
+          "ci95_lo": -0.04,
+          "ci95_hi": 0.03,
+          "both_ok": 214,
+          "both_fail": 136,
+          "regressions_b": 26,
+          "improvements_c": 24,
+          "mcnemar_p": 0.887724827340783
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.4925,
+          "comp_acc": 0.51,
+          "delta": 0.0175,
+          "ci95_lo": -0.03756,
+          "ci95_hi": 0.075,
+          "both_ok": 131,
+          "both_fail": 130,
+          "regressions_b": 66,
+          "improvements_c": 73,
+          "mcnemar_p": 0.6109736899560245
+        }
+      },
+      "vs_zd_0st": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.225,
+          "comp_acc": 0.2575,
+          "delta": 0.0325,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.07,
+          "both_ok": 70,
+          "both_fail": 277,
+          "regressions_b": 20,
+          "improvements_c": 33,
+          "mcnemar_p": 0.09837064844049181
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.4225,
+          "comp_acc": 0.4375,
+          "delta": 0.015,
+          "ci95_lo": -0.025,
+          "ci95_hi": 0.05506,
+          "both_ok": 138,
+          "both_fail": 194,
+          "regressions_b": 31,
+          "improvements_c": 37,
+          "mcnemar_p": 0.5446122234192592
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.36667,
+          "comp_acc": 0.26667,
+          "delta": -0.1,
+          "ci95_lo": -0.26667,
+          "ci95_hi": 0.06667,
+          "both_ok": 6,
+          "both_fail": 28,
+          "regressions_b": 16,
+          "improvements_c": 10,
+          "mcnemar_p": 0.32693958282470703
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.44333,
+          "comp_acc": 0.44333,
+          "delta": 0.0,
+          "ci95_lo": -0.04,
+          "ci95_hi": 0.04333,
+          "both_ok": 113,
+          "both_fail": 147,
+          "regressions_b": 20,
+          "improvements_c": 20,
+          "mcnemar_p": 1.0
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.28421,
+          "comp_acc": 0.28772,
+          "delta": 0.00351,
+          "ci95_lo": -0.05965,
+          "ci95_hi": 0.06316,
+          "both_ok": 37,
+          "both_fail": 159,
+          "regressions_b": 44,
+          "improvements_c": 45,
+          "mcnemar_p": 1.0
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.5775,
+          "comp_acc": 0.595,
+          "delta": 0.0175,
+          "ci95_lo": -0.0225,
+          "ci95_hi": 0.0575,
+          "both_ok": 202,
+          "both_fail": 133,
+          "regressions_b": 29,
+          "improvements_c": 36,
+          "mcnemar_p": 0.45702078541058977
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.4825,
+          "comp_acc": 0.51,
+          "delta": 0.0275,
+          "ci95_lo": -0.0325,
+          "ci95_hi": 0.0875,
+          "both_ok": 124,
+          "both_fail": 127,
+          "regressions_b": 69,
+          "improvements_c": 80,
+          "mcnemar_p": 0.4127425588241422
+        }
+      },
+      "vs_zd_healed": {
+        "arc_challenge_norm": {
+          "n": 400,
+          "base_acc": 0.2325,
+          "comp_acc": 0.2575,
+          "delta": 0.025,
+          "ci95_lo": -0.01,
+          "ci95_hi": 0.0625,
+          "both_ok": 70,
+          "both_fail": 274,
+          "regressions_b": 23,
+          "improvements_c": 33,
+          "mcnemar_p": 0.2288055412343561
+        },
+        "arc_easy": {
+          "n": 400,
+          "base_acc": 0.42,
+          "comp_acc": 0.4375,
+          "delta": 0.0175,
+          "ci95_lo": -0.0175,
+          "ci95_hi": 0.055,
+          "both_ok": 143,
+          "both_fail": 200,
+          "regressions_b": 25,
+          "improvements_c": 32,
+          "mcnemar_p": 0.42704285650325524
+        },
+        "gsm8k_flexible": {
+          "n": 60,
+          "base_acc": 0.33333,
+          "comp_acc": 0.26667,
+          "delta": -0.06667,
+          "ci95_lo": -0.21667,
+          "ci95_hi": 0.08333,
+          "both_ok": 7,
+          "both_fail": 31,
+          "regressions_b": 13,
+          "improvements_c": 9,
+          "mcnemar_p": 0.5234670639038086
+        },
+        "gsm8k_strict": {
+          "n": 60,
+          "base_acc": 0.0,
+          "comp_acc": 0.0,
+          "delta": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "both_ok": 0,
+          "both_fail": 60,
+          "regressions_b": 0,
+          "improvements_c": 0,
+          "mcnemar_p": 1.0
+        },
+        "hellaswag_norm": {
+          "n": 300,
+          "base_acc": 0.45333,
+          "comp_acc": 0.44333,
+          "delta": -0.01,
+          "ci95_lo": -0.04667,
+          "ci95_hi": 0.02667,
+          "both_ok": 119,
+          "both_fail": 150,
+          "regressions_b": 17,
+          "improvements_c": 14,
+          "mcnemar_p": 0.720100131817162
+        },
+        "mmlu": {
+          "n": 285,
+          "base_acc": 0.3193,
+          "comp_acc": 0.28772,
+          "delta": -0.03158,
+          "ci95_lo": -0.09825,
+          "ci95_hi": 0.03509,
+          "both_ok": 36,
+          "both_fail": 148,
+          "regressions_b": 55,
+          "improvements_c": 46,
+          "mcnemar_p": 0.426160015466994
+        },
+        "piqa_norm": {
+          "n": 400,
+          "base_acc": 0.5925,
+          "comp_acc": 0.595,
+          "delta": 0.0025,
+          "ci95_lo": -0.035,
+          "ci95_hi": 0.04006,
+          "both_ok": 208,
+          "both_fail": 133,
+          "regressions_b": 29,
+          "improvements_c": 30,
+          "mcnemar_p": 1.0
+        },
+        "winogrande": {
+          "n": 400,
+          "base_acc": 0.4725,
+          "comp_acc": 0.51,
+          "delta": 0.0375,
+          "ci95_lo": -0.0225,
+          "ci95_hi": 0.1,
+          "both_ok": 118,
+          "both_fail": 125,
+          "regressions_b": 71,
+          "improvements_c": 86,
+          "mcnemar_p": 0.263795745598123
+        }
+      }
+    },
+    "elapsed_sec": 1652.1
+  }
+}
