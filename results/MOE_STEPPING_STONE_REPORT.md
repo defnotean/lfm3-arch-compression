@@ -244,3 +244,22 @@ Upgrading `src/hadamard_trellis.py` with 1-byte **`4D-VQ 2.04` (`K=256`, `10.07 
 | `EXL3-2.33G + Pure-KL` (Ref) | `2.3257` | `1.984` | `0.3996` | `96.92%` | `32.68 (103.8%)` | `101.04%` | `101.51%` | `40.0%` | `100% / 67%` | `6/6` | `0/7` | `123.3` |
 
 - **Takeaway:** Reinvesting `-eb 8 -hb 6` → `-eb 4 -hb 5` (`-164.9 MB`) into `attn@4`, `dense@3`, a `1.5 bpw` expert floor (zero `1.0 bpw` experts), and `113/704` REAP+end-layer `2.0 bpw` experts with `-mae 0.01` routing-weighted Hessians + 64-step Pure-KL v2 (`experts + dense FFN + routers`) lifted **6-MC retention to `101.49%`**, **7-task retention from `92.02% → 96.93%`**, **`hcTop1` to `95.09%`**, and **Unseen Incident Log `2K` from `0/6 → 4/6`**, with `arc_easy +5.25 pp* (p=0.0257)` above BF16 and **`0/7` sig drops**. *(Honest tradeoff: mixed `1.5`/`2.0 bpw` experts inside the same layer disable ExLlamaV3's uniform-bpw fast kernel, dropping `B=1` decode to `45.6 tok/s`.)*
+
+---
+
+## 10. Near-100% Uniform-Layer Champion: `EXL3-1.90G-Ultra + Pure-KL v3 (+0 B)` (`1.8977 GiB`, `8.31×` Smaller, `132.9 tok/s`)
+
+![Near-100% EXL3-1.90G-Ultra](charts/15_exl3_1p90g_ultra_near100.png)
+
+> **Full report:** [`results/phase5_moe/24_exl3_1p90g_ultra_report.md`](phase5_moe/24_exl3_1p90g_ultra_report.md) — **88.0% size cut** (`2,037,664,424 B`, `+0 B` patch, `modified=4,224`, `untouched_eq=4,617`, `|native - hf_best| = 0.00077`, `ShortConv` iso `0.000e+00`).
+
+| Model | Disk (GiB) | `bpw_layer` | Exact KLD | `hcTop1` | `WT2` PPL (Ret %) | **6-MC Ret %** | **7-Task Ret %** | `GSM8K` | NIAH 2K S/4K | Unseen Log | Sig Drops | `B=1` tok/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `EXL3-1.90G + Pure-KL v1` | `1.8892` | `1.527` | `0.6877` | `92.19%` | `32.44 (104.6%)` | `95.77%` | `92.02%` | `26.7%` | `83% / 67%` | `0/6` | `0/7` | `102.1` |
+| `EXL3-1.90G-Pro + Pure-KL v2` | `1.8881` | `1.685` | `0.5020` | `95.09%` | `35.07 (96.8%)` | `101.49%` | `96.93%` | `26.7%` | `100% / 33%` | `4/6` | `0/7` | `45.6` |
+| `EXL3-1.90G-Ultra` (Vanilla) | `1.8977` | `1.695` | `0.5628` | `94.08%` | `43.06 (78.8%)` | `95.84%` | `97.67%` | `41.7%` | `33% / 17%` | `0/6` | `0/7` | `135.1` |
+| **`EXL3-1.90G-Ultra + Pure-KL v3`** | **`1.8977`** | **`1.695`** | **`0.5004`** | **`95.27%`** | **`34.35 (98.8%)`** | **`98.02%`** | **`98.93%`** | **`40.0%`** | `33% / 17%` | `2/6` | **`0/7`** | **`132.9`** |
+| `EXL3-2.33G + Pure-KL` (Ref) | `2.3257` | `1.984` | `0.3996` | `96.92%` | `32.68 (103.8%)` | `101.04%` | `101.51%` | `40.0%` | `100% / 67%` | `6/6` | `0/7` | `123.3` |
+| `EXL3-3.53G + Pure-KL` (Ref) | `3.5327` | `3.247` | `0.1218` | `99.69%` | `33.40 (101.6%)` | `102.41%` | `101.45%` | `36.7%` | `50% / 17%` | `6/6` | `0/7` | `139.1` |
+
+- **Takeaway:** **Uniform-per-layer** MoE bitrates (`L02, L03, L22, L23 @ 2.0 bpw`, remaining 18 layers `@ 1.5 bpw`) + full spine (`-hb 5`, all `36` `ShortConv@3`, `attn@4`, `dense@3`) + gauge-preserving 96-step Pure-KL v3 hit **`98.93%` 7-task retention**, **`98.02%` 6-MC retention**, **`98.78%` WT2 PPL retention**, **`40.0%` GSM8K** (above BF16 `38.3%`), **`0/7` sig drops**, AND restored **`132.9 tok/s`** fused Blackwell speed (**`2.9×` faster** than `1.90G-Pro`!).

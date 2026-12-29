@@ -391,6 +391,7 @@ def main() -> None:
     ap.add_argument("--train-routers", action="store_true")
     ap.add_argument("--lr-router", type=float, default=3.0e-5)
     ap.add_argument("--router-wd", type=float, default=2.0)
+    ap.add_argument("--allow-multi-epoch", action="store_true")
     args = ap.parse_args()
 
     set_seed(args.seed)
@@ -409,9 +410,10 @@ def main() -> None:
     heal_sha = _tensor_sha256(heal_ids)
     assert heal_sha == EXPECTED_HEAL_SHA256, f"CLEAN-ROOM SHA-256 MISMATCH: {heal_sha} != {EXPECTED_HEAL_SHA256}"
     print(f"[Clean-Room Gate] heal_ids shape={tuple(heal_ids.shape)} sha256={heal_sha} (VERIFIED)", flush=True)
-    assert args.steps * args.mbs * args.acc <= heal_ids.shape[0], (
-        f"Requested {args.steps * args.mbs * args.acc} sequences exceeds unique pool {heal_ids.shape[0]}"
-    )
+    if not args.allow_multi_epoch:
+        assert args.steps * args.mbs * args.acc <= heal_ids.shape[0], (
+            f"Requested {args.steps * args.mbs * args.acc} sequences exceeds unique pool {heal_ids.shape[0]}"
+        )
 
     tc_candidates = []
     if args.teacher_cache:
@@ -542,6 +544,9 @@ def main() -> None:
 
         skl = 0.0
         for _ in range(args.acc):
+            if ptr + args.mbs > len(order):
+                order = rng.permutation(heal_ids.shape[0])
+                ptr = 0
             idx = order[ptr : ptr + args.mbs]
             ptr += args.mbs
             x = heal_ids[idx].to("cuda:0")

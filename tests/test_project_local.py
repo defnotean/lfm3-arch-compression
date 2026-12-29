@@ -624,3 +624,29 @@ def test_exl3_1p90g_pro_integrity():
     assert os.path.isfile(ch14) and os.path.getsize(ch14) > 20_000, f"Missing or tiny chart: {ch14}"
 
 
+def test_exl3_1p90g_ultra_integrity():
+    fp = os.path.join(PROJ_DIR, "results", "phase5_moe", "24_exl3_1p90g_ultra_summary.json")
+    assert os.path.isfile(fp), f"Missing 1.90G-Ultra summary artifact: {fp}"
+    d = json.load(open(fp, encoding="utf-8"))
+
+    assert d["cleanroom_heal_sha256"] == "490713cbb5ab8d47c763edb2831bb132b26c86dea5456afbbc12b6f503381d7a"
+    bc = d["byte_equality_check"]
+    assert bc["delta_bytes"] == 0
+    nk = d["native_val_kl_check"]
+    assert nk["healed_kl"] < nk["src_kl"]
+    assert nk["native_vs_hf_abs_diff"] < 0.01
+
+    by_name = {r["name"]: r for r in d["models"]}
+    u_v = by_name["EXL3-1.90G-Ultra (Vanilla)"]
+    u_h = by_name["EXL3-1.90G-Ultra + Pure-KL v3 (+0 B)"]
+    assert u_h["disk_gib"] <= 1.905
+    assert u_h["shortconv_iso"] < 1e-4
+    assert u_h["mean_kl"] < u_v["mean_kl"] and u_h["mean_kl"] < 0.55
+    assert u_h["all7_ret_pct"] >= 97.0
+    assert u_h["b1_tok_s"] > 90.0
+    assert u_h["sig_drops_vs_bf16"] == []
+
+    ch15 = os.path.join(PROJ_DIR, "results", "charts", "15_exl3_1p90g_ultra_near100.png")
+    assert os.path.isfile(ch15) and os.path.getsize(ch15) > 20_000, f"Missing or tiny chart: {ch15}"
+
+
