@@ -24,6 +24,14 @@ import torch.nn.functional as F
 from safetensors import safe_open
 from safetensors.torch import save_file
 
+from .spark_memory_guard import assert_headroom, smooth_unload
+
+# Exact 46 tensors modified by DealignAI UNCENSORED abliteration (layers 12-34):
+# strictly frozen during +0 B Pure-KL healing so refusal removal stays bitwise intact.
+DEALIGNAI_ABLITERATION_KEYS_RE = re.compile(
+    r"^(?:model\.)?layers\.(1[2-9]|2[0-9]|3[0-4])\.(attn\.wo_b|ffn\.shared_experts\.w2)$"
+)
+
 FORBIDDEN_CLEANROOM_MARKERS = (
     "####",
     "secret passkey",
@@ -255,13 +263,17 @@ def heal_checkpoint_layerwise(
     clamp_hi: float = 1.25,
     activations_dir: Optional[str] = None,
     dry_run: bool = False,
+    preserve_abliteration: bool = True,
+    min_free_ram_gb: float = 20.0,
+    skip_headroom_check: bool = False,
 ) -> Dict[str, Any]:
     """Stream-heal EXL3 suh/svh scales one transformer layer at a time with +0 B shard patching.
 
     When `activations_dir` contains per-layer calibration tensors (`layer_<N>.pt` mapping
     `module_key -> {w_deq, x_train, y_train_ref, x_val, y_val_ref}`), runs cosine-safe optimization
-    on each module, atomically patches only the touched shards with exact +0 B verification, and
-    checkpoints `heal_state.json` after every layer so Colab disconnects never lose progress.
+    on each module, skips all 46 DealignAI abliteration tensors when `preserve_abliteration=True`,
+    checks RAM/disk headroom before each layer, smoothly unloads after every layer, and checkpoints
+    `heal_state.json` so disconnects never lose progress.
     """
     shards, wmap = _resolve_shard_map(quant_dir)
     layer_re = re.compile(r"(?:model\.)?layers\.(\d+)\.")
@@ -281,6 +293,8 @@ def heal_checkpoint_layerwise(
             "total_shards": len(shards),
             "layers_scheduled": discovered_layers,
             "already_completed": sorted(done_set),
+            "preserve_abliteration": bool(preserve_abliteration),
+            "min_free_ram_gb": float(min_free_ram_gb),
             "hyperparams": {
                 "steps": steps,
                 "lr": lr,
@@ -301,10 +315,17 @@ def heal_checkpoint_layerwise(
         if not os.path.isfile(act_file):
             print(f"  [SKIP] missing activation pack {act_file}", flush=True)
             continue
+        if not skip_headroom_check:
+            assert_headroom(min_free_ram_gb=min_free_ram_gb, min_free_disk_gb=10.0, disk_path=quant_dir)
+
         pack = torch.load(act_file, weights_only=False)
         updates: Dict[str, Tuple[torch.Tensor, torch.Tensor]] = {}
         mod_stats: Dict[str, Any] = {}
+        skipped_abliteration: List[str] = []
         for mod_key, rec in pack.items():
+            if preserve_abliteration and DEALIGNAI_ABLITERATION_KEYS_RE.match(mod_key):
+                skipped_abliteration.append(mod_key)
+                continue
             s_in, s_out, st = optimize_linear_scales_cosine_safe(
                 w_deq=rec["w_deq"].to(device),
                 x_train=rec["x_train"],
@@ -325,12 +346,19 @@ def heal_checkpoint_layerwise(
         state.setdefault("completed_layers", []).append(int(l_idx))
         state.setdefault("layer_reports", {})[str(l_idx)] = {
             "updated_modules": len(updates),
+            "skipped_abliteration_keys": skipped_abliteration,
             "patch_report": patch_rep,
             "module_stats": mod_stats,
             "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
         _save_heal_state(state_path, state)
-        print(f"  [DONE] layer {l_idx}: patched={len(updates)} tensors | +0B={patch_rep['all_delta_bytes_zero']}", flush=True)
+        del pack, updates
+        smooth_unload(disk_path=quant_dir)
+        print(
+            f"  [DONE] layer {l_idx}: patched={state['layer_reports'][str(l_idx)]['updated_modules']} | "
+            f"frozen_ablit={len(skipped_abliteration)} | +0B={patch_rep['all_delta_bytes_zero']}",
+            flush=True,
+        )
 
     return state
 
@@ -347,6 +375,9 @@ def main() -> None:
     ap.add_argument("--anchor-wd", type=float, default=5.0)
     ap.add_argument("--clamp-lo", type=float, default=0.80)
     ap.add_argument("--clamp-hi", type=float, default=1.25)
+    ap.add_argument("--no-preserve-abliteration", action="store_true")
+    ap.add_argument("--min-free-ram-gb", type=float, default=20.0)
+    ap.add_argument("--skip-headroom-check", action="store_true")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -365,6 +396,9 @@ def main() -> None:
         clamp_hi=args.clamp_hi,
         activations_dir=args.activations_dir,
         dry_run=args.dry_run,
+        preserve_abliteration=not args.no_preserve_abliteration,
+        min_free_ram_gb=args.min_free_ram_gb,
+        skip_headroom_check=args.skip_headroom_check,
     )
     print(json.dumps(rep if args.dry_run or args.activations_dir is None else {"completed_layers": rep["completed_layers"]}, indent=2))
 

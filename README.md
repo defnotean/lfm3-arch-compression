@@ -198,3 +198,19 @@ python -m src.deepseek.verify_and_bench --model-dir ./exl3_out --run-bench
 ```
 
 > **Hardware Note:** Standard Colab local NVMe (`~100–200 GB`) runs **`v2-lite-smoke` (`DeepSeek-V2-Lite 15.7B`)** and **`CONFIG_ONLY_DRY_RUN=True`** cleanly. The full `510.3 GB` `DeepSeek-V4.1-Flash` conversion needs `>= 800 GB` attached storage (cloud NVMe, `8× H100` / `2× H200`, DGX Spark, or mounted Drive/GCS).
+
+### `1× DGX Spark (128 GB RAM / 1 TB SSD)` Abliterated `DeepSeek-V4.1-Flash-1214` Zero-OOM Toolkit
+
+Targets [`cheliai/DeepSeek-V4.1-Flash-1214-abliterated-EXL3-1.55bpw`](https://huggingface.co/cheliai/DeepSeek-V4.1-Flash-1214-abliterated-EXL3-1.55bpw) (`109.3 GiB` EXL3 pack, `0/8` refusals) + external Engram shards **47–48** (`189.1 GiB`, **~320 GB total resting on your `1 TB` SSD**):
+
+- **Zero-OOM smooth unloading:** [spark_memory_guard.py](src/deepseek/spark_memory_guard.py) (`gc.collect()`, `torch.cuda.empty_cache()`, glibc `malloc_trim(0)`, Linux `compact_memory`/`drop_caches`, and pre-layer headroom checks).
+- **Abliteration-preserving `+0 B` Pure-KL healing:** [heal_layerwise_purekl.py](src/deepseek/heal_layerwise_purekl.py) strictly freezes all 46 DealignAI abliteration tensors (`layers.{12..34}.attn.wo_b` and `layers.{12..34}.ffn.shared_experts.w2`) with SHA-256 verification and exact `+0 B` per-shard patching.
+- **`80+ tok/s` roofline & setup script:** [spark_abliterated_pipeline.py](src/deepseek/spark_abliterated_pipeline.py) & [spark_1tb_abliterated_setup.sh](scripts/spark_1tb_abliterated_setup.sh) (`HF_HUB_DISABLE_XET=1`, `vm.watermark_boost_factor=0`, Adaptive Top-K + TEAL-30% + DSpark `--spec 6` profile).
+
+```bash
+# On 1x DGX Spark (128 GB RAM / 1 TB SSD):
+bash scripts/spark_1tb_abliterated_setup.sh --check          # preflight (read-only)
+sudo bash scripts/spark_1tb_abliterated_setup.sh --download  # 109 GiB pack + 203 GB Engram shards
+sudo bash scripts/spark_1tb_abliterated_setup.sh --heal      # layer-wise +0 B Pure-KL (abliteration frozen)
+sudo bash scripts/spark_1tb_abliterated_setup.sh --launch    # generate & run 80+ tok/s speed profile
+```

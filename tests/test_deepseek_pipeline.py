@@ -156,6 +156,7 @@ def test_deepseek_multishard_zero_byte_patcher_and_heal(tmp_path):
         lr=1e-2,
         anchor_wd=0.1,
         activations_dir=str(act_dir),
+        skip_headroom_check=True,
     )
     assert state1["completed_layers"] == [0]
     assert state1["layer_reports"]["0"]["patch_report"]["all_delta_bytes_zero"] is True
@@ -171,6 +172,7 @@ def test_deepseek_multishard_zero_byte_patcher_and_heal(tmp_path):
         lr=1e-2,
         anchor_wd=0.1,
         activations_dir=str(act_dir),
+        skip_headroom_check=True,
     )
     assert state2["completed_layers"] == [0, 1]
     assert state2["layer_reports"]["1"]["patch_report"]["all_delta_bytes_zero"] is True
