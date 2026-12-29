@@ -166,3 +166,35 @@ Full report in [19_cleanroom_zerodrop_report.md](results/phase5_moe/19_cleanroom
 - **GitHub Release Checkpoints (Both Published & Verified):**
   - [`v1.0-exl3-purekl-checkpoints`](https://github.com/defnotean/lfm3-arch-compression/releases/tag/v1.0-exl3-purekl-checkpoints) (`9/9` assets live)
   - [`v1.0-lfm3-checkpoints`](https://github.com/defnotean/lfm3-arch-compression/releases/tag/v1.0-lfm3-checkpoints) (`5/5` assets live)
+
+## DeepSeek-V4.1-Flash (`763B`) Cloud & Google Colab Pipeline (Path B)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/defnotean/lfm3-arch-compression/blob/main/notebooks/deepseek_v41_exl3_purekl_colab.ipynb)
+
+Turnkey production pipeline in [`src/deepseek/`](src/deepseek/) + one-click Google Colab notebook [`notebooks/deepseek_v41_exl3_purekl_colab.ipynb`](notebooks/deepseek_v41_exl3_purekl_colab.ipynb), built on ExLlamaV3 `>= 1.7.6` (`DeepseekV41ForCausalLM`, `DeepseekV4ForCausalLM`, `DeepseekV3ForCausalLM` natively supported) and encoding every proven law from Reports 22–26:
+
+1. **100% uniform-per-layer MoE bitrates** (fused Blackwell CUDA MoE speed, zero `1.0 bpw` experts).
+2. **High-precision vocab/head (`-eb 8 -hb 6`)** + **`attn@4–5`** + **`shared_experts@4–5`** + `+0.5 bpw` on `kv_source_layer_ids` / `index_source_layer_ids` and entry/exit MoE layers.
+3. **Resilient Engram + EXL3 conversion** (`util/convert_ngram.py -ngb 2..4 -r` → `convert.py -mae 0.01 -mar 262144 -cr 250 --out_scales auto -cpi 120 -r`).
+4. **Single-GPU (`< 20 GB` VRAM) multi-shard cosine-safe `+0 B` `suh`/`svh` healing** (`anchor_wd=5.0`, `clamp=[0.80, 1.25]`, atomic per-shard `+0 B` + SHA-256 untouched-tensor check, `--resume`).
+5. **Cold-expert NVMe tiering manifest** for `1× NVIDIA DGX Spark (128 GB)`.
+
+```bash
+# 1. Preflight check (GPU, RAM, disk, DGX Spark GB & tok/s table)
+python -m src.deepseek.preflight --preset spark-1x-fit --work-root /path/to/work
+
+# 2. Generate & verify uniform-per-layer EXL3 YAML recipe (config-only ~5 MB or local model dir)
+python -m src.deepseek.build_recipe --preset spark-1x-fit --from-hf-config deepseek-ai/DeepSeek-V4.1-Flash-1214 --out-yaml recipe.yaml
+
+# 3. Resilient Engram + EXL3 conversion (auto-detects GPUs & unified memory --no_swap; add --dry-run to preview)
+python -m src.deepseek.convert_pipeline --in-dir ./hf_model --out-dir ./exl3_out --work-dir ./work --recipe-yaml recipe.yaml --preset spark-1x-fit --resume
+
+# 4. Multi-shard layer-wise cosine-safe +0 B suh/svh healing (resumable per layer)
+python -m src.deepseek.heal_layerwise_purekl --quant-dir ./exl3_out --resume --steps 32 --anchor-wd 5.0
+
+# 5. Build 1x DGX Spark cold-expert NVMe tiering manifest & verify output checkpoint
+python -m src.deepseek.cold_expert_tiering --preset spark-1x-fit --out-json spark_tiering.json
+python -m src.deepseek.verify_and_bench --model-dir ./exl3_out --run-bench
+```
+
+> **Hardware Note:** Standard Colab local NVMe (`~100–200 GB`) runs **`v2-lite-smoke` (`DeepSeek-V2-Lite 15.7B`)** and **`CONFIG_ONLY_DRY_RUN=True`** cleanly. The full `510.3 GB` `DeepSeek-V4.1-Flash` conversion needs `>= 800 GB` attached storage (cloud NVMe, `8× H100` / `2× H200`, DGX Spark, or mounted Drive/GCS).
